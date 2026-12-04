@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuickTools — Free Image Compressor, JPG to PDF & Passport Photo Maker</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      text-align: center;
+    }
+    header h1 { margin: 0; font-size: 1.5rem; color: var(--primary); }
+    header p { margin: 4px 0 0; font-size: 0.9rem; color: var(--muted); }
+    .container { max-width: 760px; margin: 24px auto; padding: 0 16px; }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      padding: 12px 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text);
+      transition: 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+    .panel.active { display: block; }
+    h2 { margin-top: 0; font-size: 1.2rem; }
+    .upload-box {
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 28px 16px;
+      text-align: center;
+      background: #f1f5f9;
+      margin: 16px 0;
+      cursor: pointer;
+    }
+    .upload-box input { display: none; }
+    .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 16px 0; }
+    label { font-size: 0.9rem; font-weight: 600; }
+    input[type="number"], select {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.95rem;
+      display: inline-block;
+      text-decoration: none;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-green { background: #16a34a; margin-top: 12px; }
+    .btn-green:hover { background: #15803d; }
+    .result { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .preview-img { max-width: 100%; max-height: 280px; border-radius: 8px; border: 1px solid var(--border); display: block; margin-top: 10px; }
+    .info { font-size: 0.9rem; color: var(--muted); margin: 8px 0; }
+    footer { text-align: center; padding: 24px; font-size: 0.85rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>QuickTools Studio</h1>
+  <p>100% Free & Private — Files never leave your phone or computer</p>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('compress', this)">Photo Compressor (KB)</button>
+    <button class="tab-btn" onclick="switchTab('pdf', this)">JPG to PDF</button>
+    <button class="tab-btn" onclick="switchTab('passport', this)">Passport Photo Sheet</button>
+  </div>
+
+  <!-- TOOL 1: IMAGE COMPRESSOR -->
+  <div id="compress" class="panel active">
+    <h2>Compress Photo to Target KB</h2>
+    <p class="info">Government forms aur online uploads ke liye photo ka size kam karein.</p>
+    <div class="upload-box" onclick="document.getElementById('compInput').click()">
+      <strong>Click karke Photo Select Karein</strong> (JPG, PNG, WebP)
+      <input type="file" id="compInput" accept="image/*" onchange="handleCompressSelect(this)" />
+    </div>
+    <div class="controls">
+      <label for="targetKb">Target Max Size (KB):</label>
+      <input type="number" id="targetKb" value="50" min="5" max="2000" />
+      <button class="btn" onclick="compressImage()">Compress Photo</button>
+    </div>
+    <div id="compResult" class="result" style="display:none;"></div>
+  </div>
+
+  <!-- TOOL 2: JPG TO PDF -->
+  <div id="pdf" class="panel">
+    <h2>Convert Photos to Single PDF</h2>
+    <p class="info">Ek ya ek se zyada documents/photos select karke ek PDF banayein.</p>
+    <div class="upload-box" onclick="document.getElementById('pdfInput').click()">
+      <strong>Click karke Photos Select Karein</strong> (Multiple allowed)
+      <input type="file" id="pdfInput" accept="image/*" multiple onchange="handlePdfSelect(this)" />
+    </div>
+    <p id="pdfCount" class="info">Koi photo select nahi hui hai.</p>
+    <button class="btn" onclick="generatePDF()">Create & Download PDF</button>
+  </div>
+
+  <!-- TOOL 3: PASSPORT PHOTO MAKER -->
+  <div id="passport" class="panel">
+    <h2>A4 Passport Photo Sheet (8 Copies)</h2>
+    <p class="info">Apni ek photo upload karein aur print ke liye 8 passport photos wali A4 sheet banayein.</p>
+    <div class="upload-box" onclick="document.getElementById('passInput').click()">
+      <strong>Click karke Apni Photo Upload Karein</strong>
+      <input type="file" id="passInput" accept="image/*" onchange="generatePassportSheet(this)" />
+    </div>
+    <div id="passResult" class="result" style="display:none;"></div>
+  </div>
+</div>
+
+<footer>
+  Fast, Secure & 100% Free Utility Tools
+</footer>
+
+<script>
+  function switchTab(id, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // --- 1. IMAGE COMPRESSOR ---
+  let selectedCompFile = null;
+  function handleCompressSelect(input) {
+    if (input.files && input.files[0]) {
+      selectedCompFile = input.files[0];
+      const kb = (selectedCompFile.size / 1024).toFixed(1);
+      const res = document.getElementById('compResult');
+      res.style.display = 'block';
+      res.innerHTML = `<p class="info">Selected: <strong>${selectedCompFile.name}</strong> (${kb} KB)</p>`;
+    }
+  }
+
+  function compressImage() {
+    if (!selectedCompFile) return alert('Pehle ek photo select karein!');
+    const targetBytes = (parseFloat(document.getElementById('targetKb').value) || 50) * 1024;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        let scale = 1;
+        if (img.width > 1600) scale = 1600 / img.width;
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        let quality = 0.9;
+        let dataUrl = canvas.toDataURL('image/jpeg', quality);
+        while (dataUrl.length * 0.75 > targetBytes && quality > 0.1) {
+          quality -= 0.08;
+          dataUrl = canvas.toDataURL('image/jpeg', quality);
+        }
+        if (dataUrl.length * 0.75 > targetBytes) {
+          canvas.width *= 0.6;
+          canvas.height *= 0.6;
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          dataUrl = canvas.toDataURL('image/jpeg', 0.5);
+        }
+
+        const finalKb = ((dataUrl.length * 0.75) / 1024).toFixed(1);
+        const res = document.getElementById('compResult');
+        res.style.display = 'block';
+        res.innerHTML = `
+          <p class="info"><strong>Done!</strong> Naya Size: <strong>${finalKb} KB</strong></p>
+          <a href="${dataUrl}" download="compressed-photo.jpg" class="btn btn-green">Download Photo</a>
+          <img src="${dataUrl}" class="preview-img" />
+        `;
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(selectedCompFile);
+  }
+
+  // --- 2. JPG TO PDF ---
+  let pdfFiles = [];
+  function handlePdfSelect(input) {
+    pdfFiles = Array.from(input.files || []);
+    document.getElementById('pdfCount').textContent = pdfFiles.length
+      ? `${pdfFiles.length} photo(s) PDF ke liye ready hain.`
+      : 'Koi photo select nahi hui hai.';
+  }
+
+  async function generatePDF() {
+    if (!pdfFiles.length) return alert('Pehle kam se kam 1 photo select karein!');
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    for (let i = 0; i < pdfFiles.length; i++) {
+      const dataUrl = await readFileAsDataURL(pdfFiles[i]);
+      const img = await loadImage(dataUrl);
+      if (i > 0) doc.addPage();
+      const pageW = doc.internal.pageSize.getWidth() - 20;
+      const pageH = doc.internal.pageSize.getHeight() - 20;
+      const ratio = Math.min(pageW / img.width, pageH / img.height);
+      const w = img.width * ratio;
+      const h = img.height * ratio;
+      doc.addImage(dataUrl, 'JPEG', (210 - w) / 2, 10, w, h);
+    }
+    doc.save('QuickTools-Document.pdf');
+  }
+
+  function readFileAsDataURL(file) {
+    return new Promise(resolve => {
+      const r = new FileReader();
+      r.onload = e => resolve(e.target.result);
+      r.readAsDataURL(file);
+    });
+  }
+
+  function loadImage(src) {
+    return new Promise(resolve => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.src = src;
+    });
+  }
+
+  // --- 3. PASSPORT PHOTO SHEET ---
+  function generatePassportSheet(input) {
+    if (!input.files || !input.files[0]) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1240;  // A4 at 150 DPI
+        canvas.height = 1754;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const photoW = 240;
+        const photoH = 300;
+        const cols = 4, rows = 2;
+        const gapX = (canvas.width - cols * photoW) / (cols + 1);
+        const gapY = 80;
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const x = gapX + c * (photoW + gapX);
+            const y = 80 + r * (photoH + gapY);
+            ctx.drawImage(img, x, y, photoW, photoH);
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x, y, photoW, photoH);
+          }
+        }
+        const sheetUrl = canvas.toDataURL('image/jpeg', 0.95);
+        const res = document.getElementById('passResult');
+        res.style.display = 'block';
+        res.innerHTML = `
+          <p class="info"><strong>A4 Sheet Ready!</strong> (8 Passport Photos)</p>
+          <a href="${sheetUrl}" download="passport-sheet-A4.jpg" class="btn btn-green">Download A4 Sheet</a>
+          <img src="${sheetUrl}" class="preview-img" />
+        `;
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+</script>
+</body>
+</html>
