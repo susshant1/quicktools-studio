@@ -51,6 +51,7 @@
     .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 12px; text-align: center; }
     .result-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; }
     .result-card p.file-caption { font-size: 12px; color: #475569; word-break: break-all; margin-top: 6px; }
+    .result-card p.before-after { font-size: 11px; color: #64748b; margin-top: 4px; }
     .preview-box img, .preview-box canvas { max-width: 100%; max-height: 240px; object-fit: contain; border-radius: 8px; border: 1px solid #e2e8f0; margin-top: 8px; }
     .download-link { display: inline-block; margin-top: 10px; background: #10b981; color: #ffffff; text-decoration: none; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; }
     .download-link:hover { background: #059669; }
@@ -438,9 +439,13 @@
     async function enhanceSingleFile(file, scale) {
       const dataUrl = await readFileAsDataUrl(file);
       const img = await loadImageElement(dataUrl);
-      const maxSide = 3200;
-      let targetW = Math.round(img.width * scale);
-      let targetH = Math.round(img.height * scale);
+      const origW = img.width;
+      const origH = img.height;
+      const origKB = Math.max(1, Math.round(file.size / 1024));
+
+      const maxSide = 4096;
+      let targetW = Math.round(origW * scale);
+      let targetH = Math.round(origH * scale);
       if (Math.max(targetW, targetH) > maxSide) {
         const ratio = maxSide / Math.max(targetW, targetH);
         targetW = Math.round(targetW * ratio);
@@ -459,10 +464,10 @@
 
       applySharpenConvolution(ctx, targetW, targetH, 0.35);
 
-      const outUrl = canvas.toDataURL('image/jpeg', 0.92);
+      const outUrl = canvas.toDataURL('image/jpeg', 0.97);
       const finalKB = Math.max(1, Math.round((outUrl.length * 0.75) / 1024));
       const baseName = file.name.replace(/\.[^/.]+$/, "");
-      return { outUrl, finalKB, baseName, originalName: file.name, targetW, targetH };
+      return { outUrl, finalKB, baseName, originalName: file.name, origW, origH, origKB, targetW, targetH };
     }
 
     async function enhancePhotosBatch() {
@@ -478,6 +483,7 @@
         cards.push(`
           <div class="result-card">
             <p class="status">Enhanced (${item.targetW}×${item.targetH}px · ${item.finalKB} KB)</p>
+            <p class="before-after">Original: ${item.origW}×${item.origH}px · ${item.origKB} KB</p>
             <img src="${item.outUrl}" alt="${item.originalName}" />
             <p class="file-caption">${item.originalName}</p>
             <a class="download-link" href="${item.outUrl}" download="${item.baseName}-hd-${item.finalKB}kb.jpg">Download HD Photo</a>
