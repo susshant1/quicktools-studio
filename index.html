@@ -25,17 +25,26 @@
     .tool-section.active { display: block; }
     .card h2 { font-size: 20px; margin-bottom: 6px; color: #0f172a; }
     .card p.sub { font-size: 14px; color: #64748b; margin-bottom: 20px; }
-    .drop-zone { border: 2px dashed #cbd5e1; background: #f8fafc; border-radius: 12px; padding: 36px 20px; text-align: center; cursor: pointer; transition: border-color 0.2s; }
+    .drop-zone { border: 2px dashed #cbd5e1; background: #f8fafc; border-radius: 12px; padding: 32px 20px; text-align: center; cursor: pointer; transition: border-color 0.2s; }
     .drop-zone:hover { border-color: #2563eb; }
     .drop-zone strong { color: #0f172a; font-size: 15px; }
     .drop-zone span { color: #64748b; font-size: 14px; }
+    .file-list-box { margin-top: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; display: none; }
+    .file-list-box.has-files { display: block; }
+    .file-list-title { font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 8px; }
+    .file-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .file-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+    .file-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #0f172a; }
+    .file-size { color: #64748b; font-size: 12px; margin-left: 6px; }
+    .remove-btn { background: #fee2e2; color: #b91c1c; border: none; border-radius: 6px; padding: 4px 8px; font-size: 12px; font-weight: 600; cursor: pointer; flex-shrink: 0; }
+    .remove-btn:hover { background: #fecaca; }
     .controls { display: flex; align-items: center; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
     .controls label { font-size: 14px; font-weight: 600; color: #1e293b; }
     .controls input, .controls select { padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; width: 110px; outline: none; }
     .controls select { width: auto; }
     .btn-primary { background: #2563eb; color: #ffffff; border: none; padding: 11px 22px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
     .btn-primary:hover { background: #1d4ed8; }
-    .status { margin-top: 14px; font-size: 13px; color: #059669; font-weight: 500; }
+    .status { margin-top: 12px; font-size: 13px; color: #059669; font-weight: 500; }
     .preview-box { margin-top: 16px; text-align: center; }
     .preview-box img, .preview-box canvas { max-width: 100%; border-radius: 8px; border: 1px solid #e2e8f0; margin-top: 8px; }
     .download-link { display: inline-block; margin-top: 12px; background: #10b981; color: #ffffff; text-decoration: none; padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; }
@@ -73,6 +82,7 @@
     <button class="tab-btn active" onclick="switchTab('compress', this)">Photo Compressor (KB)</button>
     <button class="tab-btn" onclick="switchTab('pdf', this)">JPG to PDF</button>
     <button class="tab-btn" onclick="switchTab('passport', this)">Passport Photo Sheet</button>
+    <button class="tab-btn" onclick="switchTab('signature', this)">Signature Resizer</button>
   </div>
 
   <div class="card">
@@ -82,9 +92,9 @@
       <p class="sub">Government forms aur online uploads ke liye photo ka size kam karein.</p>
       <div class="drop-zone" onclick="document.getElementById('compInput').click()">
         <strong>Click karke Photo Select Karein</strong> <span>(JPG, PNG, WebP)</span>
-        <input type="file" id="compInput" accept="image/*" hidden onchange="handleFileSelect(this, 'compFileName')" />
-        <div id="compFileName" class="status"></div>
+        <input type="file" id="compInput" accept="image/*" hidden onchange="renderFileList(this, 'compFileList')" />
       </div>
+      <div id="compFileList" class="file-list-box"></div>
       <div class="controls">
         <label for="targetKB">Target Max Size (KB):</label>
         <input type="number" id="targetKB" value="50" min="5" max="5000" />
@@ -99,9 +109,9 @@
       <p class="sub">Ek ya zyada photos ko ek single PDF document mein badlein.</p>
       <div class="drop-zone" onclick="document.getElementById('pdfInput').click()">
         <strong>Click karke Photos Select Karein</strong> <span>(Multiple JPG/PNG allowed)</span>
-        <input type="file" id="pdfInput" accept="image/*" multiple hidden onchange="handleFileSelect(this, 'pdfFileName')" />
-        <div id="pdfFileName" class="status"></div>
+        <input type="file" id="pdfInput" accept="image/*" multiple hidden onchange="renderFileList(this, 'pdfFileList')" />
       </div>
+      <div id="pdfFileList" class="file-list-box"></div>
       <div class="controls">
         <button class="btn-primary" onclick="convertToPDF()">Create &amp; Download PDF</button>
       </div>
@@ -114,9 +124,9 @@
       <p class="sub">Ek passport photo se 8 copies wali printable 4x6 sheet banayein.</p>
       <div class="drop-zone" onclick="document.getElementById('passInput').click()">
         <strong>Click karke Passport Photo Select Karein</strong> <span>(JPG, PNG)</span>
-        <input type="file" id="passInput" accept="image/*" hidden onchange="handleFileSelect(this, 'passFileName')" />
-        <div id="passFileName" class="status"></div>
+        <input type="file" id="passInput" accept="image/*" hidden onchange="renderFileList(this, 'passFileList')" />
       </div>
+      <div id="passFileList" class="file-list-box"></div>
       <div class="controls">
         <label for="copyCount">Copies:</label>
         <select id="copyCount">
@@ -126,6 +136,23 @@
         <button class="btn-primary" onclick="makePassportSheet()">Generate Sheet</button>
       </div>
       <div id="passResult" class="preview-box"></div>
+    </div>
+
+    <!-- Tool 4: Signature Resizer -->
+    <div id="signature" class="tool-section">
+      <h2>Signature &amp; Document Resizer</h2>
+      <p class="sub">Form upload ke liye signature ya chhote document ki photo ka size kam karein.</p>
+      <div class="drop-zone" onclick="document.getElementById('sigInput').click()">
+        <strong>Click karke Signature Photo Select Karein</strong> <span>(JPG, PNG, WebP)</span>
+        <input type="file" id="sigInput" accept="image/*" hidden onchange="renderFileList(this, 'sigFileList')" />
+      </div>
+      <div id="sigFileList" class="file-list-box"></div>
+      <div class="controls">
+        <label for="sigTargetKB">Target Max Size (KB):</label>
+        <input type="number" id="sigTargetKB" value="20" min="5" max="1000" />
+        <button class="btn-primary" onclick="resizeSignature()">Resize Signature</button>
+      </div>
+      <div id="sigResult" class="preview-box"></div>
     </div>
   </div>
 
@@ -162,13 +189,44 @@
       btn.classList.add('active');
     }
 
-    function handleFileSelect(input, labelId) {
-      const el = document.getElementById(labelId);
-      if (input.files.length === 1) {
-        el.textContent = "Selected: " + input.files[0].name;
-      } else if (input.files.length > 1) {
-        el.textContent = input.files.length + " files selected";
+    function formatKB(bytes) {
+      return Math.max(1, Math.round(bytes / 1024)) + " KB";
+    }
+
+    function renderFileList(input, boxId) {
+      const box = document.getElementById(boxId);
+      const files = Array.from(input.files || []);
+      if (!files.length) {
+        box.classList.remove('has-files');
+        box.innerHTML = "";
+        return;
       }
+
+      box.classList.add('has-files');
+      const itemsHtml = files.map((file, idx) => `
+        <li class="file-item">
+          <div class="file-meta">
+            <strong>${idx + 1}.</strong> ${file.name}
+            <span class="file-size">(${formatKB(file.size)})</span>
+          </div>
+          <button type="button" class="remove-btn" onclick="removeFile('${input.id}', '${boxId}', ${idx})">Remove</button>
+        </li>
+      `).join("");
+
+      box.innerHTML = `
+        <div class="file-list-title">Uploaded Files (${files.length})</div>
+        <ul class="file-list">${itemsHtml}</ul>
+      `;
+    }
+
+    function removeFile(inputId, boxId, removeIdx) {
+      const input = document.getElementById(inputId);
+      const dt = new DataTransfer();
+      Array.from(input.files || []).forEach((file, idx) => {
+        if (idx !== removeIdx) dt.items.add(file);
+      });
+      input.files = dt.files;
+      renderFileList(input, boxId);
     }
 
     function compressImage() {
@@ -261,6 +319,38 @@
           }
           const sheetUrl = canvas.toDataURL('image/jpeg', 0.95);
           resultDiv.innerHTML = `<p class="status">Printable Passport Sheet Ready!</p><img src="${sheetUrl}" /><br><a class="download-link" href="${sheetUrl}" download="passport-sheet-${copies}.jpg">Download Print Sheet</a>`;
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resizeSignature() {
+      const file = document.getElementById('sigInput').files[0];
+      const targetKB = parseInt(document.getElementById('sigTargetKB').value) || 20;
+      const resultDiv = document.getElementById('sigResult');
+      if (!file) { alert("Pehle signature photo select karein!"); return; }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          let width = img.width, height = img.height;
+          if (width > 900) { height = Math.round(height * (900 / width)); width = 900; }
+          canvas.width = width; canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, width, height);
+
+          let quality = 0.9, dataUrl = canvas.toDataURL('image/jpeg', quality);
+          while ((dataUrl.length * 0.75) / 1024 > targetKB && quality > 0.08) {
+            quality -= 0.06;
+            dataUrl = canvas.toDataURL('image/jpeg', quality);
+          }
+          const finalKB = Math.round((dataUrl.length * 0.75) / 1024);
+          resultDiv.innerHTML = `<p class="status">Signature Ready: ${finalKB} KB</p><img src="${dataUrl}" /><br><a class="download-link" href="${dataUrl}" download="signature-${finalKB}kb.jpg">Download Signature</a>`;
         };
         img.src = e.target.result;
       };
