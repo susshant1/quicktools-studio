@@ -32,11 +32,13 @@
     .file-list-box { margin-top: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; display: none; }
     .file-list-box.has-files { display: block; }
     .file-list-title { font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 8px; }
-    .file-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .file-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
     .file-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+    .file-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .file-thumb { width: 44px; height: 44px; object-fit: cover; border-radius: 6px; border: 1px solid #cbd5e1; flex-shrink: 0; background: #f1f5f9; }
     .file-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #0f172a; }
     .file-size { color: #64748b; font-size: 12px; margin-left: 6px; }
-    .remove-btn { background: #fee2e2; color: #b91c1c; border: none; border-radius: 6px; padding: 4px 8px; font-size: 12px; font-weight: 600; cursor: pointer; flex-shrink: 0; }
+    .remove-btn { background: #fee2e2; color: #b91c1c; border: none; border-radius: 6px; padding: 5px 9px; font-size: 12px; font-weight: 600; cursor: pointer; flex-shrink: 0; }
     .remove-btn:hover { background: #fecaca; }
     .controls { display: flex; align-items: center; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
     .controls label { font-size: 14px; font-weight: 600; color: #1e293b; }
@@ -46,8 +48,12 @@
     .btn-primary:hover { background: #1d4ed8; }
     .status { margin-top: 12px; font-size: 13px; color: #059669; font-weight: 500; }
     .preview-box { margin-top: 16px; text-align: center; }
-    .preview-box img, .preview-box canvas { max-width: 100%; border-radius: 8px; border: 1px solid #e2e8f0; margin-top: 8px; }
-    .download-link { display: inline-block; margin-top: 12px; background: #10b981; color: #ffffff; text-decoration: none; padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; }
+    .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 12px; text-align: center; }
+    .result-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; }
+    .result-card p.file-caption { font-size: 12px; color: #475569; word-break: break-all; margin-top: 6px; }
+    .preview-box img, .preview-box canvas { max-width: 100%; max-height: 220px; object-fit: contain; border-radius: 8px; border: 1px solid #e2e8f0; margin-top: 8px; }
+    .download-link { display: inline-block; margin-top: 10px; background: #10b981; color: #ffffff; text-decoration: none; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+    .download-link:hover { background: #059669; }
     .ad-native { width: 92%; max-width: 680px; margin: 22px auto 0; }
     .seo-section { width: 92%; max-width: 680px; background: #ffffff; border-radius: 14px; padding: 26px 28px; margin: 24px auto 0; border: 1px solid #e2e8f0; box-shadow: 0 2px 12px rgba(15, 23, 42, 0.03); }
     .seo-section h2 { font-size: 18px; color: #0f172a; margin-bottom: 10px; }
@@ -89,16 +95,16 @@
     <!-- Tool 1: Photo Compressor -->
     <div id="compress" class="tool-section active">
       <h2>Compress Photo to Target KB</h2>
-      <p class="sub">Government forms aur online uploads ke liye photo ka size kam karein.</p>
+      <p class="sub">Ek ya ek saath kai photos ka size kam karein—government forms aur online uploads ke liye.</p>
       <div class="drop-zone" onclick="document.getElementById('compInput').click()">
-        <strong>Click karke Photo Select Karein</strong> <span>(JPG, PNG, WebP)</span>
-        <input type="file" id="compInput" accept="image/*" hidden onchange="renderFileList(this, 'compFileList')" />
+        <strong>Click karke Photos Select Karein</strong> <span>(Multiple JPG, PNG, WebP allowed)</span>
+        <input type="file" id="compInput" accept="image/*" multiple hidden onchange="renderFileList(this, 'compFileList')" />
       </div>
       <div id="compFileList" class="file-list-box"></div>
       <div class="controls">
         <label for="targetKB">Target Max Size (KB):</label>
         <input type="number" id="targetKB" value="50" min="5" max="5000" />
-        <button class="btn-primary" onclick="compressImage()">Compress Photo</button>
+        <button class="btn-primary" onclick="compressImagesBatch()">Compress All Photos</button>
       </div>
       <div id="compResult" class="preview-box"></div>
     </div>
@@ -141,16 +147,16 @@
     <!-- Tool 4: Signature Resizer -->
     <div id="signature" class="tool-section">
       <h2>Signature &amp; Document Resizer</h2>
-      <p class="sub">Form upload ke liye signature ya chhote document ki photo ka size kam karein.</p>
+      <p class="sub">Ek ya kai signatures ya chhote documents ki photo ka size kam karein.</p>
       <div class="drop-zone" onclick="document.getElementById('sigInput').click()">
-        <strong>Click karke Signature Photo Select Karein</strong> <span>(JPG, PNG, WebP)</span>
-        <input type="file" id="sigInput" accept="image/*" hidden onchange="renderFileList(this, 'sigFileList')" />
+        <strong>Click karke Signature Photo Select Karein</strong> <span>(Multiple JPG, PNG, WebP allowed)</span>
+        <input type="file" id="sigInput" accept="image/*" multiple hidden onchange="renderFileList(this, 'sigFileList')" />
       </div>
       <div id="sigFileList" class="file-list-box"></div>
       <div class="controls">
         <label for="sigTargetKB">Target Max Size (KB):</label>
         <input type="number" id="sigTargetKB" value="20" min="5" max="1000" />
-        <button class="btn-primary" onclick="resizeSignature()">Resize Signature</button>
+        <button class="btn-primary" onclick="resizeSignaturesBatch()">Resize All Signatures</button>
       </div>
       <div id="sigResult" class="preview-box"></div>
     </div>
@@ -203,15 +209,21 @@
       }
 
       box.classList.add('has-files');
-      const itemsHtml = files.map((file, idx) => `
-        <li class="file-item">
-          <div class="file-meta">
-            <strong>${idx + 1}.</strong> ${file.name}
-            <span class="file-size">(${formatKB(file.size)})</span>
-          </div>
-          <button type="button" class="remove-btn" onclick="removeFile('${input.id}', '${boxId}', ${idx})">Remove</button>
-        </li>
-      `).join("");
+      const itemsHtml = files.map((file, idx) => {
+        const previewUrl = URL.createObjectURL(file);
+        return `
+          <li class="file-item">
+            <div class="file-left">
+              <img src="${previewUrl}" alt="${file.name}" class="file-thumb" onload="URL.revokeObjectURL(this.src)" />
+              <div class="file-meta">
+                <strong>${idx + 1}.</strong> ${file.name}
+                <span class="file-size">(${formatKB(file.size)})</span>
+              </div>
+            </div>
+            <button type="button" class="remove-btn" onclick="removeFile('${input.id}', '${boxId}', ${idx})">Remove</button>
+          </li>
+        `;
+      }).join("");
 
       box.innerHTML = `
         <div class="file-list-title">Uploaded Files (${files.length})</div>
@@ -229,34 +241,72 @@
       renderFileList(input, boxId);
     }
 
-    function compressImage() {
-      const file = document.getElementById('compInput').files[0];
+    function readFileAsDataUrl(file) {
+      return new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onload = e => res(e.target.result);
+        r.onerror = rej;
+        r.readAsDataURL(file);
+      });
+    }
+
+    function loadImageElement(src) {
+      return new Promise((res, rej) => {
+        const im = new Image();
+        im.onload = () => res(im);
+        im.onerror = rej;
+        im.src = src;
+      });
+    }
+
+    async function compressSingleFile(file, targetKB, maxDimension, fillWhiteBg) {
+      const dataUrl = await readFileAsDataUrl(file);
+      const img = await loadImageElement(dataUrl);
+      const canvas = document.createElement('canvas');
+      let width = img.width, height = img.height;
+      if (width > maxDimension) {
+        height = Math.round(height * (maxDimension / width));
+        width = maxDimension;
+      }
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      if (fillWhiteBg) {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+      ctx.drawImage(img, 0, 0, width, height);
+
+      let quality = 0.9, outUrl = canvas.toDataURL('image/jpeg', quality);
+      while ((outUrl.length * 0.75) / 1024 > targetKB && quality > 0.08) {
+        quality -= 0.06;
+        outUrl = canvas.toDataURL('image/jpeg', quality);
+      }
+      const finalKB = Math.round((outUrl.length * 0.75) / 1024);
+      const baseName = file.name.replace(/\.[^/.]+$/, "");
+      return { outUrl, finalKB, baseName, originalName: file.name };
+    }
+
+    async function compressImagesBatch() {
+      const files = Array.from(document.getElementById('compInput').files || []);
       const targetKB = parseInt(document.getElementById('targetKB').value) || 50;
       const resultDiv = document.getElementById('compResult');
-      if (!file) { alert("Pehle ek photo select karein!"); return; }
+      if (!files.length) { alert("Pehle kam se kam ek photo select karein!"); return; }
 
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const img = new Image();
-        img.onload = function() {
-          const canvas = document.createElement('canvas');
-          let width = img.width, height = img.height;
-          if (width > 1600) { height = Math.round(height * (1600 / width)); width = 1600; }
-          canvas.width = width; canvas.height = height;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, width, height);
-
-          let quality = 0.9, dataUrl = canvas.toDataURL('image/jpeg', quality);
-          while ((dataUrl.length * 0.75) / 1024 > targetKB && quality > 0.08) {
-            quality -= 0.06;
-            dataUrl = canvas.toDataURL('image/jpeg', quality);
-          }
-          const finalKB = Math.round((dataUrl.length * 0.75) / 1024);
-          resultDiv.innerHTML = `<p class="status">Compressed Size: ${finalKB} KB</p><img src="${dataUrl}" /><br><a class="download-link" href="${dataUrl}" download="compressed-${finalKB}kb.jpg">Download Compressed Photo</a>`;
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
+      resultDiv.innerHTML = `<p class="status">${files.length} photo(s) compress ho rahi hain...</p>`;
+      const cards = [];
+      for (const file of files) {
+        const item = await compressSingleFile(file, targetKB, 1600, false);
+        cards.push(`
+          <div class="result-card">
+            <p class="status">Compressed Size: ${item.finalKB} KB</p>
+            <img src="${item.outUrl}" alt="${item.originalName}" />
+            <p class="file-caption">${item.originalName}</p>
+            <a class="download-link" href="${item.outUrl}" download="${item.baseName}-${item.finalKB}kb.jpg">Download Photo</a>
+          </div>
+        `);
+      }
+      resultDiv.innerHTML = `<p class="status">${cards.length} photo(s) ready hain!</p><div class="result-grid">${cards.join("")}</div>`;
     }
 
     async function convertToPDF() {
@@ -267,16 +317,8 @@
       const { jsPDF } = window.jspdf;
       const pdf = new jsPDF();
       for (let i = 0; i < files.length; i++) {
-        const dataUrl = await new Promise(res => {
-          const r = new FileReader();
-          r.onload = e => res(e.target.result);
-          r.readAsDataURL(files[i]);
-        });
-        const img = await new Promise(res => {
-          const im = new Image();
-          im.onload = () => res(im);
-          im.src = dataUrl;
-        });
+        const dataUrl = await readFileAsDataUrl(files[i]);
+        const img = await loadImageElement(dataUrl);
         const pageW = pdf.internal.pageSize.getWidth();
         const pageH = pdf.internal.pageSize.getHeight();
         const ratio = Math.min((pageW - 20) / img.width, (pageH - 20) / img.height);
@@ -325,36 +367,26 @@
       reader.readAsDataURL(file);
     }
 
-    function resizeSignature() {
-      const file = document.getElementById('sigInput').files[0];
+    async function resizeSignaturesBatch() {
+      const files = Array.from(document.getElementById('sigInput').files || []);
       const targetKB = parseInt(document.getElementById('sigTargetKB').value) || 20;
       const resultDiv = document.getElementById('sigResult');
-      if (!file) { alert("Pehle signature photo select karein!"); return; }
+      if (!files.length) { alert("Pehle kam se kam ek signature photo select karein!"); return; }
 
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const img = new Image();
-        img.onload = function() {
-          const canvas = document.createElement('canvas');
-          let width = img.width, height = img.height;
-          if (width > 900) { height = Math.round(height * (900 / width)); width = 900; }
-          canvas.width = width; canvas.height = height;
-          const ctx = canvas.getContext('2d');
-          ctx.fillStyle = "#ffffff";
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-          ctx.drawImage(img, 0, 0, width, height);
-
-          let quality = 0.9, dataUrl = canvas.toDataURL('image/jpeg', quality);
-          while ((dataUrl.length * 0.75) / 1024 > targetKB && quality > 0.08) {
-            quality -= 0.06;
-            dataUrl = canvas.toDataURL('image/jpeg', quality);
-          }
-          const finalKB = Math.round((dataUrl.length * 0.75) / 1024);
-          resultDiv.innerHTML = `<p class="status">Signature Ready: ${finalKB} KB</p><img src="${dataUrl}" /><br><a class="download-link" href="${dataUrl}" download="signature-${finalKB}kb.jpg">Download Signature</a>`;
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
+      resultDiv.innerHTML = `<p class="status">${files.length} signature(s) resize ho rahi hain...</p>`;
+      const cards = [];
+      for (const file of files) {
+        const item = await compressSingleFile(file, targetKB, 900, true);
+        cards.push(`
+          <div class="result-card">
+            <p class="status">Signature Ready: ${item.finalKB} KB</p>
+            <img src="${item.outUrl}" alt="${item.originalName}" />
+            <p class="file-caption">${item.originalName}</p>
+            <a class="download-link" href="${item.outUrl}" download="${item.baseName}-sig-${item.finalKB}kb.jpg">Download Signature</a>
+          </div>
+        `);
+      }
+      resultDiv.innerHTML = `<p class="status">${cards.length} signature(s) ready hain!</p><div class="result-grid">${cards.join("")}</div>`;
     }
   </script>
 
