@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google-site-verification" content="4YLkykXQXDuWmxjmj0_X37ajFdNNCQe_FfKMmOrJs_0" />
   <title>QuickTools Studio — Free Image Compressor to 50KB, JPG to PDF & Passport Photo Maker</title>
-  <meta name="description" content="Free online tool to compress image to 20KB or 50KB for government forms (SSC, UPSC, PAN), convert multiple JPG photos to PDF, enhance photo clarity, and create 8-copy 4x6 passport photo print sheets." />
-  <meta name="keywords" content="compress image to 50kb, reduce image size in kb, jpg to pdf converter online free, passport size photo maker 4x6 sheet, photo size reducer for government form, photo enhancer online free" />
+  <meta name="description" content="Free online tool to compress image to 20KB or 50KB for government forms (SSC, UPSC, PAN), convert multiple JPG photos to PDF, make 600x600 DV visa photos under 240KB, and create 8-copy 4x6 passport photo print sheets." />
+  <meta name="keywords" content="compress image to 50kb, reduce image size in kb, jpg to pdf converter online free, passport size photo maker 4x6 sheet, photo size reducer for government form, photo enhancer online free, diversity visa dv photo 600x600 240kb" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://quicktools-studio.vercel.app/" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -18,13 +18,13 @@
     header p { color: #64748b; font-size: 14px; }
     .ad-top { margin: 16px auto 4px; display: flex; justify-content: center; align-items: center; min-height: 50px; width: 100%; overflow: hidden; }
     .tabs { display: flex; gap: 10px; margin: 18px 16px; flex-wrap: wrap; justify-content: center; }
-    .tab-btn { padding: 11px 20px; border-radius: 10px; border: 1px solid #e2e8f0; background: #ffffff; color: #1e293b; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .tab-btn { padding: 11px 18px; border-radius: 10px; border: 1px solid #e2e8f0; background: #ffffff; color: #1e293b; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
     .tab-btn.active { background: #2563eb; color: #ffffff; border-color: #2563eb; }
     .card { background: #ffffff; width: 92%; max-width: 680px; border-radius: 14px; padding: 28px; box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05); border: 1px solid #e2e8f0; }
     .tool-section { display: none; }
     .tool-section.active { display: block; }
     .card h2 { font-size: 20px; margin-bottom: 6px; color: #0f172a; }
-    .card p.sub { font-size: 14px; color: #64748b; margin-bottom: 20px; }
+    .card p.sub { font-size: 14px; color: #64748b; margin-bottom: 20px; line-height: 1.5; }
     .drop-zone { border: 2px dashed #cbd5e1; background: #f8fafc; border-radius: 12px; padding: 32px 20px; text-align: center; cursor: pointer; transition: border-color 0.2s; }
     .drop-zone:hover { border-color: #2563eb; }
     .drop-zone strong { color: #0f172a; font-size: 15px; }
@@ -45,7 +45,7 @@
     .controls { display: flex; align-items: center; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
     .controls label { font-size: 14px; font-weight: 600; color: #1e293b; }
     .controls input[type="number"] { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; width: 110px; outline: none; background: #ffffff; }
-    .controls input[type="range"] { width: 120px; accent-color: #2563eb; cursor: pointer; }
+    .controls input[type="range"] { width: 110px; accent-color: #2563eb; cursor: pointer; }
     .controls select { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; width: auto; outline: none; background: #ffffff; }
     .ratio-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #334155; font-weight: 500; cursor: pointer; }
     .ratio-check input { width: auto; }
@@ -56,6 +56,10 @@
     .btn-copy { background: #2563eb; color: #ffffff; border: none; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 10px; margin-left: 8px; }
     .btn-copy:hover { background: #1d4ed8; }
     .status { margin-top: 12px; font-size: 13px; color: #059669; font-weight: 500; }
+    .rules-box { margin-top: 18px; padding: 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; font-size: 13px; color: #334155; line-height: 1.6; text-align: left; }
+    .rules-box h3 { font-size: 15px; color: #0f172a; margin-bottom: 8px; }
+    .rules-box ul { padding-left: 18px; }
+    .rules-box li { margin-bottom: 6px; }
     .preview-box { margin-top: 16px; text-align: center; }
     .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 12px; text-align: center; }
     .result-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; }
@@ -116,15 +120,16 @@
     <button class="tab-btn" onclick="switchTab('passport', this)">Passport Photo Sheet</button>
     <button class="tab-btn" onclick="switchTab('signature', this)">Signature Resizer</button>
     <button class="tab-btn" onclick="switchTab('enhance', this)">Photo Enhancer (HD)</button>
+    <button class="tab-btn" onclick="switchTab('dvphoto', this)">Diversity Visa (DV) Photo</button>
   </div>
 
   <div class="card">
     <!-- Tool 1: Photo Compressor -->
     <div id="compress" class="tool-section active">
       <h2>Compress &amp; Resize Photo (KB / MB &amp; Dimensions)</h2>
-      <p class="sub">Photo select karte hi original size aur dimensions dekhein, aur apni zaroorat ke hisaab se badlein.</p>
+      <p class="sub">View original size and dimensions right after selecting a photo, then adjust KB/MB and pixel dimensions as needed.</p>
       <div class="drop-zone" onclick="document.getElementById('compInput').click()">
-        <strong>Click karke Photos Select Karein</strong> <span>(Multiple JPG, PNG, WebP allowed)</span>
+        <strong>Click to Select Photos</strong> <span>(Multiple JPG, PNG, WebP allowed)</span>
         <input type="file" id="compInput" accept="image/*" multiple hidden onchange="onCompressorFilesChange(this)" />
       </div>
       <div id="compFileList" class="file-list-box"></div>
@@ -157,10 +162,10 @@
 
     <!-- Tool 2: JPG to PDF -->
     <div id="pdf" class="tool-section">
-      <h2>Convert Photos to PDF</h2>
-      <p class="sub">Ek ya zyada photos ko ek single PDF document mein badlein.</p>
+      <h2>Convert JPG to PDF</h2>
+      <p class="sub">Combine one or more JPG or PNG images into a single clean PDF document.</p>
       <div class="drop-zone" onclick="document.getElementById('pdfInput').click()">
-        <strong>Click karke Photos Select Karein</strong> <span>(Multiple JPG/PNG allowed)</span>
+        <strong>Click to Select Photos</strong> <span>(Multiple JPG/PNG allowed)</span>
         <input type="file" id="pdfInput" accept="image/*" multiple hidden onchange="renderFileList(this, 'pdfFileList')" />
       </div>
       <div id="pdfFileList" class="file-list-box"></div>
@@ -173,9 +178,9 @@
     <!-- Tool 3: Passport Photo Sheet (Single photo per sheet) -->
     <div id="passport" class="tool-section">
       <h2>Passport Photo Sheet (4x6 Print)</h2>
-      <p class="sub">Ek passport photo se 8 copies wali printable 4x6 sheet banayein.</p>
+      <p class="sub">Arrange a single passport photo into a ready-to-print 4x6 sheet with 8 copies or 4x3 sheet with 4 copies.</p>
       <div class="drop-zone" onclick="document.getElementById('passInput').click()">
-        <strong>Click karke Passport Photo Select Karein</strong> <span>(Single JPG, PNG)</span>
+        <strong>Click to Select Passport Photo</strong> <span>(Single JPG, PNG)</span>
         <input type="file" id="passInput" accept="image/*" hidden onchange="renderFileList(this, 'passFileList')" />
       </div>
       <div id="passFileList" class="file-list-box"></div>
@@ -193,9 +198,9 @@
     <!-- Tool 4: Signature Resizer & Cutout -->
     <div id="signature" class="tool-section">
       <h2>Signature Resizer &amp; Background Cutout</h2>
-      <p class="sub">Signature ka size kam karein ya background hata kar sirf signature ki lines (Transparent PNG) alag karein.</p>
+      <p class="sub">Compress signature file size to KB or remove the background and auto-crop signature lines as a transparent PNG.</p>
       <div class="drop-zone" onclick="document.getElementById('sigInput').click()">
-        <strong>Click karke Signature Photo Select Karein</strong> <span>(Multiple JPG, PNG, WebP allowed)</span>
+        <strong>Click to Select Signature Photo</strong> <span>(Multiple JPG, PNG, WebP allowed)</span>
         <input type="file" id="sigInput" accept="image/*" multiple hidden onchange="renderFileList(this, 'sigFileList')" />
       </div>
       <div id="sigFileList" class="file-list-box"></div>
@@ -224,9 +229,9 @@
     <!-- Tool 5: Photo Enhancer (HD Upscale) -->
     <div id="enhance" class="tool-section">
       <h2>Photo Enhancer (High Pixel / HD Look)</h2>
-      <p class="sub">Halki dhundhli ya kam resolution wali photo ko zyada pixel aur behtar clarity ke saath sharpen karein.</p>
+      <p class="sub">Upscale pixel resolution and apply gentle sharpening and contrast adjustment for clearer viewing.</p>
       <div class="drop-zone" onclick="document.getElementById('enhInput').click()">
-        <strong>Click karke Photo Select Karein</strong> <span>(Multiple JPG, PNG, WebP allowed)</span>
+        <strong>Click to Select Photo</strong> <span>(Multiple JPG, PNG, WebP allowed)</span>
         <input type="file" id="enhInput" accept="image/*" multiple hidden onchange="renderFileList(this, 'enhFileList')" />
       </div>
       <div id="enhFileList" class="file-list-box"></div>
@@ -240,6 +245,69 @@
       </div>
       <div id="enhResult" class="preview-box"></div>
     </div>
+
+    <!-- Tool 6: Diversity Visa (DV) Photo Maker -->
+    <div id="dvphoto" class="tool-section">
+      <h2>Diversity Visa (DV) Photo Maker (600×600 · ≤240 KB)</h2>
+      <p class="sub">Please use a clear, unedited photo regardless of background type — no hat, clear face, and if the photo is tilted, straighten it with the angle slider before exporting a 600×600 to 1200×1200 px JPEG under 240 KB.</p>
+      <div class="drop-zone" onclick="document.getElementById('dvInput').click()">
+        <strong>Click to Select Clear Photo</strong> <span>(Single color photo, no hat, JPG/PNG)</span>
+        <input type="file" id="dvInput" accept="image/*" hidden onchange="renderFileList(this, 'dvFileList')" />
+      </div>
+      <div id="dvFileList" class="file-list-box"></div>
+
+      <div class="controls">
+        <label for="dvSizePx">Dimensions:</label>
+        <select id="dvSizePx">
+          <option value="600" selected>600 × 600 px (Standard)</option>
+          <option value="800">800 × 800 px</option>
+          <option value="1200">1200 × 1200 px (Max)</option>
+        </select>
+        <label for="dvBgColor">Background:</label>
+        <select id="dvBgColor">
+          <option value="#ffffff" selected>Plain White</option>
+          <option value="#f8f7f2">Off-White</option>
+        </select>
+        <label for="dvMaxKB">Max Size (KB):</label>
+        <input type="number" id="dvMaxKB" value="240" min="20" max="240" />
+      </div>
+
+      <div class="controls">
+        <label for="dvTilt">Straighten (Tilt):</label>
+        <input type="range" id="dvTilt" min="-25" max="25" value="0" oninput="document.getElementById('dvTiltVal').innerText = this.value + '°'" />
+        <span id="dvTiltVal" style="font-size:13px; color:#475569; font-weight:600;">0°</span>
+        <label for="dvZoom">Zoom:</label>
+        <input type="range" id="dvZoom" min="100" max="220" value="100" oninput="document.getElementById('dvZoomVal').innerText = this.value + '%'" />
+        <span id="dvZoomVal" style="font-size:13px; color:#475569; font-weight:600;">100%</span>
+      </div>
+
+      <div class="controls">
+        <label for="dvOffsetX">Left/Right:</label>
+        <input type="range" id="dvOffsetX" min="-50" max="50" value="0" oninput="document.getElementById('dvOffXVal').innerText = this.value" />
+        <span id="dvOffXVal" style="font-size:13px; color:#475569; font-weight:600;">0</span>
+        <label for="dvOffsetY">Up/Down:</label>
+        <input type="range" id="dvOffsetY" min="-50" max="50" value="0" oninput="document.getElementById('dvOffYVal').innerText = this.value" />
+        <span id="dvOffYVal" style="font-size:13px; color:#475569; font-weight:600;">0</span>
+      </div>
+
+      <div class="controls">
+        <button class="btn-primary" onclick="generateDVPhoto()">Generate DV JPEG</button>
+      </div>
+
+      <div id="dvResult" class="preview-box"></div>
+
+      <div class="rules-box">
+        <h3>Official DV Photo Requirements &amp; Checklist</h3>
+        <ul>
+          <li><strong>Dimensions &amp; Ratio:</strong> Square aspect ratio (1:1), between <strong>600 × 600 pixels</strong> and <strong>1200 × 1200 pixels</strong> (600×600 px is standard).</li>
+          <li><strong>File Format &amp; Size:</strong> Color <strong>JPEG (.jpg)</strong> only, file size <strong>240 KB or smaller</strong>.</li>
+          <li><strong>Background:</strong> Plain white or off-white background with no distracting patterns, shadows, or objects.</li>
+          <li><strong>Head &amp; Face Position:</strong> Full face facing camera directly, neutral expression with both eyes open, and head height roughly <strong>50% to 69%</strong> of the image height from bottom of chin to top of head.</li>
+          <li><strong>No Hat or Eyeglasses:</strong> Do not wear hats or head coverings unless worn daily for religious reasons (full face must still be clearly visible); regular eyeglasses are not permitted.</li>
+          <li><strong>Recent Photo &amp; Scanning:</strong> Taken within the last <strong>6 months</strong>; if scanning a printed 2×2 inch (51×51 mm) photo, scan at <strong>300 DPI</strong> without altering natural facial features.</li>
+        </ul>
+      </div>
+    </div>
   </div>
 
   <!-- Adsterra Native Banner -->
@@ -251,19 +319,20 @@
   <!-- SEO Guide & FAQ Section -->
   <section class="seo-section">
     <h2>Free Online Image Compressor, JPG to PDF &amp; Passport Photo Maker</h2>
-    <p>QuickTools Studio helps students, job applicants, and everyday users quickly resize photos to an exact KB or MB target, adjust width and height, remove signature backgrounds, merge multiple images into a single PDF document, enhance photo resolution, and generate printable 4x6 passport size photo sheets directly inside their mobile or desktop browser.</p>
+    <p>QuickTools Studio helps students, job applicants, and everyday users quickly resize photos to an exact KB or MB target, adjust width and height, prepare 600×600 DV visa photos under 240 KB, remove signature backgrounds, merge multiple images into a single PDF document, enhance photo resolution, and generate printable 4x6 passport size photo sheets directly inside their mobile or desktop browser.</p>
 
     <h3>Popular Tools Included</h3>
     <ul>
       <li><strong>Compress Image in KB or MB:</strong> Reduce JPG, PNG, or WebP photo size and customize pixel width/height—ideal for SSC, UPSC, Railway, IBPS, and PAN card online forms.</li>
-      <li><strong>Signature Resizer &amp; Background Cutout:</strong> Resize signatures to exact KB or extract clean signature lines with transparent background and auto-crop.</li>
+      <li><strong>Diversity Visa (DV) Photo Maker:</strong> Straighten tilted photos, crop to square dimensions (600×600 to 1200×1200 px), and compress to JPEG under 240 KB.</li>
+      <li><strong>Signature Resizer &amp; Background Cutout:</strong> Resize signatures to exact KB or extract clean signature lines with transparent background, auto-crop, and one-click copy.</li>
       <li><strong>JPG to PDF Converter Online Free:</strong> Combine multiple scanned documents or certificates into one clean PDF file with zero watermarks.</li>
       <li><strong>4x6 Passport Photo Sheet Generator:</strong> Create an 8-copy or 4-copy ready-to-print passport photo layout in seconds.</li>
       <li><strong>Photo Enhancer (HD Upscale):</strong> Increase pixel dimensions and apply gentle sharpening and contrast balance for clearer viewing.</li>
     </ul>
 
     <h3>Frequently Asked Questions (FAQ)</h3>
-    <p><strong>Are my photos uploaded to any server?</strong><br />No. All image compression, PDF conversion, enhancing, background removal, and passport sheet generation happen locally in your browser. Your files never leave your device.</p>
+    <p><strong>Are my photos uploaded to any server?</strong><br />No. All image compression, PDF conversion, enhancing, background removal, DV cropping, and passport sheet generation happen locally in your browser. Your files never leave your device.</p>
     <p style="margin-top:10px;"><strong>Is QuickTools Studio completely free?</strong><br />Yes, all tools are 100% free to use with unlimited conversions and no sign-up required.</p>
   </section>
 
@@ -277,7 +346,12 @@
       document.querySelectorAll('.tool-section').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.getElementById(id).classList.add('active');
-      btn.classList.add('active');
+      if (btn) {
+        btn.classList.add('active');
+      } else {
+        const matchingBtn = Array.from(document.querySelectorAll('.tab-btn')).find(b => b.getAttribute('onclick')?.includes(`'${id}'`));
+        if (matchingBtn) matchingBtn.classList.add('active');
+      }
     }
 
     function formatFileSizeAuto(bytes) {
@@ -486,9 +560,9 @@
       const lockRatio = document.getElementById('lockAspect').checked;
 
       const resultDiv = document.getElementById('compResult');
-      if (!files.length) { alert("Pehle kam se kam ek photo select karein!"); return; }
+      if (!files.length) { alert("Please select at least one photo first."); return; }
 
-      resultDiv.innerHTML = `<p class="status">${files.length} photo(s) compress ho rahi hain...</p>`;
+      resultDiv.innerHTML = `<p class="status">Compressing ${files.length} photo(s)...</p>`;
       const cards = [];
       for (const file of files) {
         const item = await compressCustomPhoto(file, targetKB, customW, customH, lockRatio, null, false);
@@ -502,13 +576,13 @@
           </div>
         `);
       }
-      resultDiv.innerHTML = `<p class="status">${cards.length} photo(s) ready hain!</p><div class="result-grid">${cards.join("")}</div>`;
+      resultDiv.innerHTML = `<p class="status">${cards.length} photo(s) ready.</p><div class="result-grid">${cards.join("")}</div>`;
     }
 
     async function convertToPDF() {
       const files = document.getElementById('pdfInput').files;
       const resultDiv = document.getElementById('pdfResult');
-      if (!files.length) { alert("Pehle kam se kam ek photo select karein!"); return; }
+      if (!files.length) { alert("Please select at least one photo first."); return; }
 
       const { jsPDF } = window.jspdf;
       const pdf = new jsPDF();
@@ -523,14 +597,14 @@
         pdf.addImage(dataUrl, 'JPEG', (pageW - w) / 2, 10, w, h);
       }
       pdf.save("QuickTools-Document.pdf");
-      resultDiv.innerHTML = `<p class="status">PDF Download ho gayi hai!</p>`;
+      resultDiv.innerHTML = `<p class="status">PDF downloaded successfully.</p>`;
     }
 
     function makePassportSheet() {
       const file = document.getElementById('passInput').files[0];
       const copies = parseInt(document.getElementById('copyCount').value);
       const resultDiv = document.getElementById('passResult');
-      if (!file) { alert("Pehle passport photo select karein!"); return; }
+      if (!file) { alert("Please select a passport photo first."); return; }
 
       const reader = new FileReader();
       reader.onload = function(e) {
@@ -556,7 +630,7 @@
             }
           }
           const sheetUrl = canvas.toDataURL('image/jpeg', 0.95);
-          resultDiv.innerHTML = `<p class="status">Printable Passport Sheet Ready!</p><img src="${sheetUrl}" /><br><a class="download-link" href="${sheetUrl}" download="passport-sheet-${copies}.jpg">Download Print Sheet</a>`;
+          resultDiv.innerHTML = `<p class="status">Printable passport sheet ready.</p><img src="${sheetUrl}" /><br><a class="download-link" href="${sheetUrl}" download="passport-sheet-${copies}.jpg">Download Print Sheet</a>`;
         };
         img.src = e.target.result;
       };
@@ -567,9 +641,9 @@
       const files = Array.from(document.getElementById('sigInput').files || []);
       const targetKB = parseInt(document.getElementById('sigTargetKB').value) || 20;
       const resultDiv = document.getElementById('sigResult');
-      if (!files.length) { alert("Pehle kam se kam ek signature photo select karein!"); return; }
+      if (!files.length) { alert("Please select at least one signature photo first."); return; }
 
-      resultDiv.innerHTML = `<p class="status">${files.length} signature(s) resize ho rahi hain...</p>`;
+      resultDiv.innerHTML = `<p class="status">Resizing ${files.length} signature(s)...</p>`;
       const cards = [];
       for (const file of files) {
         const item = await compressCustomPhoto(file, targetKB, null, null, true, 900, true);
@@ -582,7 +656,7 @@
           </div>
         `);
       }
-      resultDiv.innerHTML = `<p class="status">${cards.length} signature(s) ready hain!</p><div class="result-grid">${cards.join("")}</div>`;
+      resultDiv.innerHTML = `<p class="status">${cards.length} signature(s) ready.</p><div class="result-grid">${cards.join("")}</div>`;
     }
 
     function softAlphaEdges(data, width, height) {
@@ -697,7 +771,7 @@
     async function copyCutoutToClipboard(storeIdx, btnEl) {
       const dataUrl = cutoutUrlsStore[storeIdx];
       if (!dataUrl || !navigator.clipboard || !window.ClipboardItem) {
-        alert("Is browser mein direct image copy supported nahi hai—Download Transparent PNG ka use karein.");
+        alert("Direct image copy is not supported in this browser; please use Download Transparent PNG.");
         return;
       }
       try {
@@ -708,7 +782,7 @@
         btnEl.innerText = "Copied!";
         setTimeout(() => { btnEl.innerText = oldText; }, 1600);
       } catch (err) {
-        alert("Clipboard copy allow nahi ho paaya—Download Transparent PNG se save kar lein.");
+        alert("Clipboard access was blocked; please use Download Transparent PNG.");
       }
     }
 
@@ -717,17 +791,17 @@
       const bgType = document.getElementById('sigBgType').value;
       const sensitivity = parseInt(document.getElementById('sigSensitivity').value) || 45;
       const resultDiv = document.getElementById('sigResult');
-      if (!files.length) { alert("Pehle kam se kam ek signature photo select karein!"); return; }
+      if (!files.length) { alert("Please select at least one signature photo first."); return; }
 
       cutoutUrlsStore.length = 0;
-      resultDiv.innerHTML = `<p class="status">${files.length} signature(s) ka background hataya ja raha hai...</p>`;
+      resultDiv.innerHTML = `<p class="status">Removing background from ${files.length} signature(s)...</p>`;
       const cards = [];
       for (const file of files) {
         const item = await extractSingleSignatureCutout(file, bgType, sensitivity);
         if (item.emptyWarning) {
           cards.push(`
             <div class="result-card">
-              <p class="status" style="color:#b45309;">Signature lines clear nahi mili—Cleanliness slider kam karke dobara try karein.</p>
+              <p class="status" style="color:#b45309;">Signature strokes were not distinct; try lowering Cleanliness and retry.</p>
               <p class="file-caption">${item.originalName}</p>
             </div>
           `);
@@ -744,7 +818,7 @@
           `);
         }
       }
-      resultDiv.innerHTML = `<p class="status">${cards.length} signature cutout(s) ready hain!</p><div class="result-grid">${cards.join("")}</div>`;
+      resultDiv.innerHTML = `<p class="status">${cards.length} signature cutout(s) ready.</p><div class="result-grid">${cards.join("")}</div>`;
     }
 
     function applySharpenConvolution(ctx, width, height, amount) {
@@ -810,9 +884,9 @@
       const files = Array.from(document.getElementById('enhInput').files || []);
       const scale = parseFloat(document.getElementById('scaleFactor').value) || 2;
       const resultDiv = document.getElementById('enhResult');
-      if (!files.length) { alert("Pehle kam se kam ek photo select karein!"); return; }
+      if (!files.length) { alert("Please select at least one photo first."); return; }
 
-      resultDiv.innerHTML = `<p class="status">${files.length} photo(s) enhance ho rahi hain...</p>`;
+      resultDiv.innerHTML = `<p class="status">Enhancing ${files.length} photo(s)...</p>`;
       const cards = [];
       for (const file of files) {
         const item = await enhanceSingleFile(file, scale);
@@ -826,7 +900,65 @@
           </div>
         `);
       }
-      resultDiv.innerHTML = `<p class="status">${cards.length} photo(s) enhance ho gayi hain!</p><div class="result-grid">${cards.join("")}</div>`;
+      resultDiv.innerHTML = `<p class="status">${cards.length} photo(s) enhanced.</p><div class="result-grid">${cards.join("")}</div>`;
+    }
+
+    async function generateDVPhoto() {
+      const file = document.getElementById('dvInput').files[0];
+      const resultDiv = document.getElementById('dvResult');
+      if (!file) { alert("Please select a clear photo for DV first."); return; }
+
+      const sizePx = Math.min(1200, Math.max(600, parseInt(document.getElementById('dvSizePx').value) || 600));
+      const bgColor = document.getElementById('dvBgColor').value || "#ffffff";
+      const maxKB = Math.min(240, Math.max(20, parseInt(document.getElementById('dvMaxKB').value) || 240));
+      const tiltDeg = parseFloat(document.getElementById('dvTilt').value) || 0;
+      const zoom = (parseInt(document.getElementById('dvZoom').value) || 100) / 100;
+      const offX = parseInt(document.getElementById('dvOffsetX').value) || 0;
+      const offY = parseInt(document.getElementById('dvOffsetY').value) || 0;
+
+      const dataUrl = await readFileAsDataUrl(file);
+      const img = await loadImageElement(dataUrl);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = sizePx;
+      canvas.height = sizePx;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = bgColor;
+      ctx.fillRect(0, 0, sizePx, sizePx);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+
+      const baseScale = Math.max(sizePx / img.width, sizePx / img.height) * zoom;
+      const drawW = img.width * baseScale;
+      const drawH = img.height * baseScale;
+      const centerX = sizePx / 2 + (offX / 100) * sizePx;
+      const centerY = sizePx / 2 + (offY / 100) * sizePx;
+
+      ctx.save();
+      ctx.translate(centerX, centerY);
+      ctx.rotate((tiltDeg * Math.PI) / 180);
+      ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+      ctx.restore();
+
+      let quality = 0.94;
+      let outUrl = canvas.toDataURL('image/jpeg', quality);
+      while ((outUrl.length * 0.75) / 1024 > maxKB && quality > 0.1) {
+        quality -= 0.05;
+        outUrl = canvas.toDataURL('image/jpeg', quality);
+      }
+
+      const finalKB = Math.max(1, Math.round((outUrl.length * 0.75) / 1024));
+      const baseName = file.name.replace(/\.[^/.]+$/, "");
+      const sizeWarning = finalKB > maxKB
+        ? `<p class="status" style="color:#b45309;">Note: File is ${finalKB} KB (slightly above ${maxKB} KB); try lowering Zoom slightly.</p>`
+        : `<p class="status">DV Photo Ready (${sizePx}×${sizePx}px · ${finalKB} KB · JPEG)</p>`;
+
+      resultDiv.innerHTML = `
+        ${sizeWarning}
+        <img src="${outUrl}" alt="${baseName}-dv.jpg" />
+        <br>
+        <a class="download-link" href="${outUrl}" download="${baseName}-dv-${sizePx}x${sizePx}.jpg">Download DV JPEG</a>
+      `;
     }
   </script>
 
