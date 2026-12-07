@@ -44,18 +44,37 @@
     .orig-info-bar.visible { display: block; }
     .controls { display: flex; align-items: center; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
     .controls label { font-size: 14px; font-weight: 600; color: #1e293b; }
-    .controls input, .controls select { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; width: 110px; outline: none; background: #ffffff; }
-    .controls select { width: auto; }
+    .controls input[type="number"] { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; width: 110px; outline: none; background: #ffffff; }
+    .controls input[type="range"] { width: 120px; accent-color: #2563eb; cursor: pointer; }
+    .controls select { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; width: auto; outline: none; background: #ffffff; }
     .ratio-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #334155; font-weight: 500; cursor: pointer; }
     .ratio-check input { width: auto; }
-    .btn-primary { background: #2563eb; color: #ffffff; border: none; padding: 11px 22px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .btn-primary { background: #2563eb; color: #ffffff; border: none; padding: 11px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
     .btn-primary:hover { background: #1d4ed8; }
+    .btn-secondary { background: #0f172a; color: #ffffff; border: none; padding: 11px 18px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .btn-secondary:hover { background: #1e293b; }
     .status { margin-top: 12px; font-size: 13px; color: #059669; font-weight: 500; }
     .preview-box { margin-top: 16px; text-align: center; }
     .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 12px; text-align: center; }
     .result-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; }
     .result-card p.file-caption { font-size: 12px; color: #475569; word-break: break-all; margin-top: 6px; }
     .result-card p.before-after { font-size: 11px; color: #64748b; margin-top: 4px; }
+    .checker-bg {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+        linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      margin-top: 8px;
+      display: inline-block;
+    }
+    .checker-bg img { margin-top: 0; border: none; }
     .preview-box img, .preview-box canvas { max-width: 100%; max-height: 240px; object-fit: contain; border-radius: 8px; border: 1px solid #e2e8f0; margin-top: 8px; }
     .download-link { display: inline-block; margin-top: 10px; background: #10b981; color: #ffffff; text-decoration: none; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; }
     .download-link:hover { background: #059669; }
@@ -169,20 +188,34 @@
       <div id="passResult" class="preview-box"></div>
     </div>
 
-    <!-- Tool 4: Signature Resizer -->
+    <!-- Tool 4: Signature Resizer & Cutout -->
     <div id="signature" class="tool-section">
-      <h2>Signature &amp; Document Resizer</h2>
-      <p class="sub">Ek ya kai signatures ya chhote documents ki photo ka size kam karein.</p>
+      <h2>Signature Resizer &amp; Background Cutout</h2>
+      <p class="sub">Signature ka size kam karein ya background hata kar sirf signature ki lines (Transparent PNG) alag karein.</p>
       <div class="drop-zone" onclick="document.getElementById('sigInput').click()">
         <strong>Click karke Signature Photo Select Karein</strong> <span>(Multiple JPG, PNG, WebP allowed)</span>
         <input type="file" id="sigInput" accept="image/*" multiple hidden onchange="renderFileList(this, 'sigFileList')" />
       </div>
       <div id="sigFileList" class="file-list-box"></div>
+
       <div class="controls">
         <label for="sigTargetKB">Target Max Size (KB):</label>
         <input type="number" id="sigTargetKB" value="20" min="5" max="1000" />
         <button class="btn-primary" onclick="resizeSignaturesBatch()">Resize All Signatures</button>
       </div>
+
+      <div class="controls">
+        <label for="sigBgType">BG Type:</label>
+        <select id="sigBgType">
+          <option value="light" selected>Light / White BG</option>
+          <option value="dark">Dark / Black BG</option>
+        </select>
+        <label for="sigSensitivity">Cleanliness:</label>
+        <input type="range" id="sigSensitivity" min="15" max="110" value="45" oninput="document.getElementById('sigSensVal').innerText = this.value" />
+        <span id="sigSensVal" style="font-size:13px; color:#475569; font-weight:600;">45</span>
+        <button class="btn-secondary" onclick="extractSignatureCutoutBatch()">Remove BG &amp; Crop Signature</button>
+      </div>
+
       <div id="sigResult" class="preview-box"></div>
     </div>
 
@@ -216,18 +249,19 @@
   <!-- SEO Guide & FAQ Section -->
   <section class="seo-section">
     <h2>Free Online Image Compressor, JPG to PDF &amp; Passport Photo Maker</h2>
-    <p>QuickTools Studio helps students, job applicants, and everyday users quickly resize photos to an exact KB or MB target, adjust width and height, merge multiple images into a single PDF document, enhance photo resolution, and generate printable 4x6 passport size photo sheets directly inside their mobile or desktop browser.</p>
+    <p>QuickTools Studio helps students, job applicants, and everyday users quickly resize photos to an exact KB or MB target, adjust width and height, remove signature backgrounds, merge multiple images into a single PDF document, enhance photo resolution, and generate printable 4x6 passport size photo sheets directly inside their mobile or desktop browser.</p>
 
     <h3>Popular Tools Included</h3>
     <ul>
       <li><strong>Compress Image in KB or MB:</strong> Reduce JPG, PNG, or WebP photo size and customize pixel width/height—ideal for SSC, UPSC, Railway, IBPS, and PAN card online forms.</li>
+      <li><strong>Signature Resizer &amp; Background Cutout:</strong> Resize signatures to exact KB or extract clean signature lines with transparent background and auto-crop.</li>
       <li><strong>JPG to PDF Converter Online Free:</strong> Combine multiple scanned documents or certificates into one clean PDF file with zero watermarks.</li>
       <li><strong>4x6 Passport Photo Sheet Generator:</strong> Create an 8-copy or 4-copy ready-to-print passport photo layout in seconds.</li>
       <li><strong>Photo Enhancer (HD Upscale):</strong> Increase pixel dimensions and apply gentle sharpening and contrast balance for clearer viewing.</li>
     </ul>
 
     <h3>Frequently Asked Questions (FAQ)</h3>
-    <p><strong>Are my photos uploaded to any server?</strong><br />No. All image compression, PDF conversion, enhancing, and passport sheet generation happen locally in your browser. Your files never leave your device.</p>
+    <p><strong>Are my photos uploaded to any server?</strong><br />No. All image compression, PDF conversion, enhancing, background removal, and passport sheet generation happen locally in your browser. Your files never leave your device.</p>
     <p style="margin-top:10px;"><strong>Is QuickTools Studio completely free?</strong><br />Yes, all tools are 100% free to use with unlimited conversions and no sign-up required.</p>
   </section>
 
@@ -546,6 +580,127 @@
         `);
       }
       resultDiv.innerHTML = `<p class="status">${cards.length} signature(s) ready hain!</p><div class="result-grid">${cards.join("")}</div>`;
+    }
+
+    async function extractSingleSignatureCutout(file, bgType, sensitivity) {
+      const dataUrl = await readFileAsDataUrl(file);
+      const img = await loadImageElement(dataUrl);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width;
+      canvas.height = img.height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const data = imgData.data;
+
+      let minX = canvas.width, minY = canvas.height, maxX = -1, maxY = -1;
+      const maxChannelDelta = Math.round(sensitivity * 2.2);
+
+      for (let y = 0; y < canvas.height; y++) {
+        for (let x = 0; x < canvas.width; x++) {
+          const idx = (y * canvas.width + x) * 4;
+          const r = data[idx];
+          const g = data[idx + 1];
+          const b = data[idx + 2];
+          const a = data[idx + 3];
+
+          if (a < 15) {
+            data[idx + 3] = 0;
+            continue;
+          }
+
+          let isInk = false;
+          const channelSpread = Math.max(r, g, b) - Math.min(r, g, b);
+
+          if (bgType === "dark") {
+            const brightness = (r + g + b) / 3;
+            isInk = brightness > sensitivity + 25 || channelSpread > 22;
+          } else {
+            const darkness = 255 - Math.min(r, g, b);
+            isInk = darkness > sensitivity || channelSpread > 18;
+          }
+
+          if (!isInk) {
+            data[idx + 3] = 0;
+          } else {
+            if (x < minX) minX = x;
+            if (y < minY) minY = y;
+            if (x > maxX) maxX = x;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+
+      if (maxX < minX || maxY < minY) {
+        return {
+          outUrl: canvas.toDataURL('image/png'),
+          width: canvas.width,
+          height: canvas.height,
+          baseName: file.name.replace(/\.[^/.]+$/, ""),
+          originalName: file.name,
+          emptyWarning: true
+        };
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+
+      const pad = 16;
+      const cropX = Math.max(0, minX - pad);
+      const cropY = Math.max(0, minY - pad);
+      const cropW = Math.min(canvas.width - cropX, (maxX - minX + 1) + pad * 2);
+      const cropH = Math.min(canvas.height - cropY, (maxY - minY + 1) + pad * 2);
+
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = cropW;
+      outCanvas.height = cropH;
+      const outCtx = outCanvas.getContext('2d');
+      outCtx.drawImage(canvas, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+
+      const outUrl = outCanvas.toDataURL('image/png');
+      const finalSizeLabel = formatFileSizeAuto(Math.round(outUrl.length * 0.75));
+      return {
+        outUrl,
+        finalSizeLabel,
+        width: cropW,
+        height: cropH,
+        baseName: file.name.replace(/\.[^/.]+$/, ""),
+        originalName: file.name,
+        emptyWarning: false
+      };
+    }
+
+    async function extractSignatureCutoutBatch() {
+      const files = Array.from(document.getElementById('sigInput').files || []);
+      const bgType = document.getElementById('sigBgType').value;
+      const sensitivity = parseInt(document.getElementById('sigSensitivity').value) || 45;
+      const resultDiv = document.getElementById('sigResult');
+      if (!files.length) { alert("Pehle kam se kam ek signature photo select karein!"); return; }
+
+      resultDiv.innerHTML = `<p class="status">${files.length} signature(s) ka background hataya ja raha hai...</p>`;
+      const cards = [];
+      for (const file of files) {
+        const item = await extractSingleSignatureCutout(file, bgType, sensitivity);
+        if (item.emptyWarning) {
+          cards.push(`
+            <div class="result-card">
+              <p class="status" style="color:#b45309;">Signature lines clear nahi mili—Cleanliness slider kam karke dobara try karein.</p>
+              <p class="file-caption">${item.originalName}</p>
+            </div>
+          `);
+        } else {
+          cards.push(`
+            <div class="result-card">
+              <p class="status">Cutout Ready (${item.width}×${item.height}px · ${item.finalSizeLabel})</p>
+              <div class="checker-bg"><img src="${item.outUrl}" alt="${item.originalName}" /></div>
+              <p class="file-caption">${item.originalName}</p>
+              <a class="download-link" href="${item.outUrl}" download="${item.baseName}-cutout.png">Download Transparent PNG</a>
+            </div>
+          `);
+        }
+      }
+      resultDiv.innerHTML = `<p class="status">${cards.length} signature cutout(s) ready hain!</p><div class="result-grid">${cards.join("")}</div>`;
     }
 
     function applySharpenConvolution(ctx, width, height, amount) {
