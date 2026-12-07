@@ -45,7 +45,7 @@
     .controls { display: flex; align-items: center; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
     .controls label { font-size: 14px; font-weight: 600; color: #1e293b; }
     .controls input[type="number"] { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; width: 110px; outline: none; background: #ffffff; }
-    .controls input[type="range"] { width: 110px; accent-color: #2563eb; cursor: pointer; }
+    .controls input[type="range"] { width: 105px; accent-color: #2563eb; cursor: pointer; }
     .controls select { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; width: auto; outline: none; background: #ffffff; }
     .ratio-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #334155; font-weight: 500; cursor: pointer; }
     .ratio-check input { width: auto; }
@@ -249,10 +249,10 @@
     <!-- Tool 6: Diversity Visa (DV) Photo Maker -->
     <div id="dvphoto" class="tool-section">
       <h2>Diversity Visa (DV) Photo Maker (600×600 · ≤240 KB)</h2>
-      <p class="sub">Please use a clear, unedited photo regardless of background type — no hat, clear face, and if the photo is tilted, straighten it with the angle slider before exporting a 600×600 to 1200×1200 px JPEG under 240 KB.</p>
+      <p class="sub">Please use a clear photo regardless of background type — no hat, clear face, and if a selfie is off-center or tilted, straighten and center it onto a plain white or off-white background in a 600×600 to 1200×1200 px JPEG under 240 KB.</p>
       <div class="drop-zone" onclick="document.getElementById('dvInput').click()">
         <strong>Click to Select Clear Photo</strong> <span>(Single color photo, no hat, JPG/PNG)</span>
-        <input type="file" id="dvInput" accept="image/*" hidden onchange="renderFileList(this, 'dvFileList')" />
+        <input type="file" id="dvInput" accept="image/*" hidden onchange="onDVFileChange(this)" />
       </div>
       <div id="dvFileList" class="file-list-box"></div>
 
@@ -273,6 +273,18 @@
       </div>
 
       <div class="controls">
+        <label for="dvAutoCenter" class="ratio-check">
+          <input type="checkbox" id="dvAutoCenter" checked /> Auto-Center Subject
+        </label>
+        <label for="dvRemoveBg" class="ratio-check">
+          <input type="checkbox" id="dvRemoveBg" checked /> Plain White / Off-White BG
+        </label>
+        <label for="dvBgTol">BG Tolerance:</label>
+        <input type="range" id="dvBgTol" min="20" max="120" value="55" oninput="document.getElementById('dvBgTolVal').innerText = this.value" />
+        <span id="dvBgTolVal" style="font-size:13px; color:#475569; font-weight:600;">55</span>
+      </div>
+
+      <div class="controls">
         <label for="dvTilt">Straighten (Tilt):</label>
         <input type="range" id="dvTilt" min="-25" max="25" value="0" oninput="document.getElementById('dvTiltVal').innerText = this.value + '°'" />
         <span id="dvTiltVal" style="font-size:13px; color:#475569; font-weight:600;">0°</span>
@@ -282,12 +294,13 @@
       </div>
 
       <div class="controls">
-        <label for="dvOffsetX">Left/Right:</label>
+        <label for="dvOffsetX">Center Left/Right:</label>
         <input type="range" id="dvOffsetX" min="-50" max="50" value="0" oninput="document.getElementById('dvOffXVal').innerText = this.value" />
         <span id="dvOffXVal" style="font-size:13px; color:#475569; font-weight:600;">0</span>
-        <label for="dvOffsetY">Up/Down:</label>
+        <label for="dvOffsetY">Center Up/Down:</label>
         <input type="range" id="dvOffsetY" min="-50" max="50" value="0" oninput="document.getElementById('dvOffYVal').innerText = this.value" />
         <span id="dvOffYVal" style="font-size:13px; color:#475569; font-weight:600;">0</span>
+        <button type="button" class="remove-btn" style="background:#e2e8f0; color:#0f172a;" onclick="resetDVPosition()">Reset Align</button>
       </div>
 
       <div class="controls">
@@ -302,7 +315,7 @@
           <li><strong>Dimensions &amp; Ratio:</strong> Square aspect ratio (1:1), between <strong>600 × 600 pixels</strong> and <strong>1200 × 1200 pixels</strong> (600×600 px is standard).</li>
           <li><strong>File Format &amp; Size:</strong> Color <strong>JPEG (.jpg)</strong> only, file size <strong>240 KB or smaller</strong>.</li>
           <li><strong>Background:</strong> Plain white or off-white background with no distracting patterns, shadows, or objects.</li>
-          <li><strong>Head &amp; Face Position:</strong> Full face facing camera directly, neutral expression with both eyes open, and head height roughly <strong>50% to 69%</strong> of the image height from bottom of chin to top of head.</li>
+          <li><strong>Straight &amp; Centered Face:</strong> Full face facing forward and centered, neutral expression with both eyes open, and head height roughly <strong>50% to 69%</strong> of the image height from bottom of chin to top of head.</li>
           <li><strong>No Hat or Eyeglasses:</strong> Do not wear hats or head coverings unless worn daily for religious reasons (full face must still be clearly visible); regular eyeglasses are not permitted.</li>
           <li><strong>Recent Photo &amp; Scanning:</strong> Taken within the last <strong>6 months</strong>; if scanning a printed 2×2 inch (51×51 mm) photo, scan at <strong>300 DPI</strong> without altering natural facial features.</li>
         </ul>
@@ -324,7 +337,7 @@
     <h3>Popular Tools Included</h3>
     <ul>
       <li><strong>Compress Image in KB or MB:</strong> Reduce JPG, PNG, or WebP photo size and customize pixel width/height—ideal for SSC, UPSC, Railway, IBPS, and PAN card online forms.</li>
-      <li><strong>Diversity Visa (DV) Photo Maker:</strong> Straighten tilted photos, crop to square dimensions (600×600 to 1200×1200 px), and compress to JPEG under 240 KB.</li>
+      <li><strong>Diversity Visa (DV) Photo Maker:</strong> Straighten tilted photos, center off-angle selfies, crop to square dimensions (600×600 to 1200×1200 px), set plain white or off-white background, and compress to JPEG under 240 KB.</li>
       <li><strong>Signature Resizer &amp; Background Cutout:</strong> Resize signatures to exact KB or extract clean signature lines with transparent background, auto-crop, and one-click copy.</li>
       <li><strong>JPG to PDF Converter Online Free:</strong> Combine multiple scanned documents or certificates into one clean PDF file with zero watermarks.</li>
       <li><strong>4x6 Passport Photo Sheet Generator:</strong> Create an 8-copy or 4-copy ready-to-print passport photo layout in seconds.</li>
@@ -392,6 +405,22 @@
         <div class="file-list-title">Uploaded Files (${files.length})</div>
         <ul class="file-list">${itemsHtml}</ul>
       `;
+    }
+
+    function resetDVPosition() {
+      document.getElementById('dvTilt').value = 0;
+      document.getElementById('dvTiltVal').innerText = "0°";
+      document.getElementById('dvZoom').value = 100;
+      document.getElementById('dvZoomVal').innerText = "100%";
+      document.getElementById('dvOffsetX').value = 0;
+      document.getElementById('dvOffXVal').innerText = "0";
+      document.getElementById('dvOffsetY').value = 0;
+      document.getElementById('dvOffYVal').innerText = "0";
+    }
+
+    function onDVFileChange(input) {
+      renderFileList(input, 'dvFileList');
+      resetDVPosition();
     }
 
     async function updateCompressorOriginalInfo() {
@@ -903,6 +932,136 @@
       resultDiv.innerHTML = `<p class="status">${cards.length} photo(s) enhanced.</p><div class="result-grid">${cards.join("")}</div>`;
     }
 
+    function hexToRgb(hex) {
+      const clean = (hex || "#ffffff").replace("#", "");
+      const num = parseInt(clean, 16);
+      return {
+        r: (num >> 16) & 255,
+        g: (num >> 8) & 255,
+        b: num & 255
+      };
+    }
+
+    function computeAutoCenterShiftX(img) {
+      // Heuristic estimate of subject horizontal centroid in upper-middle frame to help recenter off-side selfies
+      const probeW = 160;
+      const probeH = Math.max(80, Math.round((img.height / img.width) * probeW));
+      const pCanvas = document.createElement('canvas');
+      pCanvas.width = probeW;
+      pCanvas.height = probeH;
+      const pCtx = pCanvas.getContext('2d');
+      pCtx.drawImage(img, 0, 0, probeW, probeH);
+      const data = pCtx.getImageData(0, 0, probeW, probeH).data;
+
+      const yStart = Math.floor(probeH * 0.12);
+      const yEnd = Math.floor(probeH * 0.78);
+      let weightedX = 0;
+      let totalWeight = 0;
+
+      for (let y = yStart; y < yEnd; y++) {
+        for (let x = 0; x < probeW; x++) {
+          const idx = (y * probeW + x) * 4;
+          const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+          const maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
+          const sat = maxC - minC;
+          const luma = (r + g + b) / 3;
+          const weight = sat * 1.4 + (235 - Math.min(235, luma)) * 0.45;
+          if (weight > 28) {
+            weightedX += (x / probeW - 0.5) * weight;
+            totalWeight += weight;
+          }
+        }
+      }
+
+      if (totalWeight <= 0) return 0;
+      const avgNormX = weightedX / totalWeight;
+      return Math.max(-25, Math.min(25, Math.round(-avgNormX * 65)));
+    }
+
+    function removeOuterBackdropToColor(ctx, width, height, targetHex, tolerance) {
+      const imgData = ctx.getImageData(0, 0, width, height);
+      const data = imgData.data;
+      const bgRgb = hexToRgb(targetHex);
+
+      const samples = [];
+      const step = Math.max(1, Math.floor(Math.min(width, height) / 40));
+      for (let x = 0; x < width; x += step) {
+        samples.push([0, x], [height - 1, x]);
+      }
+      for (let y = 0; y < height; y += step) {
+        samples.push([y, 0], [y, width - 1]);
+      }
+
+      let sumR = 0, sumG = 0, sumB = 0, count = 0;
+      for (const [sy, sx] of samples) {
+        const idx = (sy * width + sx) * 4;
+        sumR += data[idx];
+        sumG += data[idx + 1];
+        sumB += data[idx + 2];
+        count++;
+      }
+      const refR = sumR / Math.max(1, count);
+      const refG = sumG / Math.max(1, count);
+      const refB = sumB / Math.max(1, count);
+
+      const totalPixels = width * height;
+      const visited = new Uint8Array(totalPixels);
+      const bgMask = new Uint8Array(totalPixels);
+      const queue = new Int32Array(totalPixels);
+      let head = 0, tail = 0;
+
+      const threshold = tolerance * 1.65;
+      const colorDist = (idx) => {
+        const dr = data[idx] - refR;
+        const dg = data[idx + 1] - refG;
+        const db = data[idx + 2] - refB;
+        return Math.sqrt(dr * dr + dg * dg + db * db);
+      };
+
+      const tryEnqueue = (x, y) => {
+        if (x < 0 || x >= width || y < 0 || y >= height) return;
+        const p = y * width + x;
+        if (visited[p]) return;
+        visited[p] = 1;
+        const idx = p * 4;
+        if (colorDist(idx) <= threshold) {
+          bgMask[p] = 1;
+          queue[tail++] = p;
+        }
+      };
+
+      for (let x = 0; x < width; x++) {
+        tryEnqueue(x, 0);
+        tryEnqueue(x, height - 1);
+      }
+      for (let y = 0; y < height; y++) {
+        tryEnqueue(0, y);
+        tryEnqueue(width - 1, y);
+      }
+
+      while (head < tail) {
+        const p = queue[head++];
+        const x = p % width;
+        const y = (p - x) / width;
+        tryEnqueue(x + 1, y);
+        tryEnqueue(x - 1, y);
+        tryEnqueue(x, y + 1);
+        tryEnqueue(x, y - 1);
+      }
+
+      for (let p = 0; p < totalPixels; p++) {
+        if (bgMask[p]) {
+          const idx = p * 4;
+          data[idx] = bgRgb.r;
+          data[idx + 1] = bgRgb.g;
+          data[idx + 2] = bgRgb.b;
+          data[idx + 3] = 255;
+        }
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+    }
+
     async function generateDVPhoto() {
       const file = document.getElementById('dvInput').files[0];
       const resultDiv = document.getElementById('dvResult');
@@ -911,13 +1070,19 @@
       const sizePx = Math.min(1200, Math.max(600, parseInt(document.getElementById('dvSizePx').value) || 600));
       const bgColor = document.getElementById('dvBgColor').value || "#ffffff";
       const maxKB = Math.min(240, Math.max(20, parseInt(document.getElementById('dvMaxKB').value) || 240));
+      const autoCenter = document.getElementById('dvAutoCenter').checked;
+      const removeBg = document.getElementById('dvRemoveBg').checked;
+      const bgTol = parseInt(document.getElementById('dvBgTol').value) || 55;
       const tiltDeg = parseFloat(document.getElementById('dvTilt').value) || 0;
       const zoom = (parseInt(document.getElementById('dvZoom').value) || 100) / 100;
-      const offX = parseInt(document.getElementById('dvOffsetX').value) || 0;
-      const offY = parseInt(document.getElementById('dvOffsetY').value) || 0;
+      const manualOffX = parseInt(document.getElementById('dvOffsetX').value) || 0;
+      const manualOffY = parseInt(document.getElementById('dvOffsetY').value) || 0;
 
       const dataUrl = await readFileAsDataUrl(file);
       const img = await loadImageElement(dataUrl);
+
+      const autoShiftX = autoCenter ? computeAutoCenterShiftX(img) : 0;
+      const effectiveOffX = manualOffX + autoShiftX;
 
       const canvas = document.createElement('canvas');
       canvas.width = sizePx;
@@ -931,14 +1096,18 @@
       const baseScale = Math.max(sizePx / img.width, sizePx / img.height) * zoom;
       const drawW = img.width * baseScale;
       const drawH = img.height * baseScale;
-      const centerX = sizePx / 2 + (offX / 100) * sizePx;
-      const centerY = sizePx / 2 + (offY / 100) * sizePx;
+      const centerX = sizePx / 2 + (effectiveOffX / 100) * sizePx;
+      const centerY = sizePx / 2 + (manualOffY / 100) * sizePx;
 
       ctx.save();
       ctx.translate(centerX, centerY);
       ctx.rotate((tiltDeg * Math.PI) / 180);
       ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
       ctx.restore();
+
+      if (removeBg) {
+        removeOuterBackdropToColor(ctx, sizePx, sizePx, bgColor, bgTol);
+      }
 
       let quality = 0.94;
       let outUrl = canvas.toDataURL('image/jpeg', quality);
