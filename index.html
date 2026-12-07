@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google-site-verification" content="4YLkykXQXDuWmxjmj0_X37ajFdNNCQe_FfKMmOrJs_0" />
   <title>QuickTools Studio — Free Image Compressor to 50KB, JPG to PDF & Passport Photo Maker</title>
-  <meta name="description" content="Free online tool to compress image to 20KB or 50KB for government forms (SSC, UPSC, PAN), convert multiple JPG photos to PDF, and create 8-copy 4x6 passport photo print sheets." />
-  <meta name="keywords" content="compress image to 50kb, reduce image size in kb, jpg to pdf converter online free, passport size photo maker 4x6 sheet, photo size reducer for government form" />
+  <meta name="description" content="Free online tool to compress image to 20KB or 50KB for government forms (SSC, UPSC, PAN), convert multiple JPG photos to PDF, enhance photo clarity, and create 8-copy 4x6 passport photo print sheets." />
+  <meta name="keywords" content="compress image to 50kb, reduce image size in kb, jpg to pdf converter online free, passport size photo maker 4x6 sheet, photo size reducer for government form, photo enhancer online free" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://quicktools-studio.vercel.app/" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -17,8 +17,8 @@
     header h1 { color: #2563eb; font-size: 26px; font-weight: 700; margin-bottom: 6px; }
     header p { color: #64748b; font-size: 14px; }
     .ad-top { margin: 16px auto 4px; display: flex; justify-content: center; align-items: center; min-height: 50px; width: 100%; overflow: hidden; }
-    .tabs { display: flex; gap: 12px; margin: 18px 16px; flex-wrap: wrap; justify-content: center; }
-    .tab-btn { padding: 12px 24px; border-radius: 10px; border: 1px solid #e2e8f0; background: #ffffff; color: #1e293b; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .tabs { display: flex; gap: 10px; margin: 18px 16px; flex-wrap: wrap; justify-content: center; }
+    .tab-btn { padding: 11px 20px; border-radius: 10px; border: 1px solid #e2e8f0; background: #ffffff; color: #1e293b; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
     .tab-btn.active { background: #2563eb; color: #ffffff; border-color: #2563eb; }
     .card { background: #ffffff; width: 92%; max-width: 680px; border-radius: 14px; padding: 28px; box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05); border: 1px solid #e2e8f0; }
     .tool-section { display: none; }
@@ -51,7 +51,7 @@
     .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 12px; text-align: center; }
     .result-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; }
     .result-card p.file-caption { font-size: 12px; color: #475569; word-break: break-all; margin-top: 6px; }
-    .preview-box img, .preview-box canvas { max-width: 100%; max-height: 220px; object-fit: contain; border-radius: 8px; border: 1px solid #e2e8f0; margin-top: 8px; }
+    .preview-box img, .preview-box canvas { max-width: 100%; max-height: 240px; object-fit: contain; border-radius: 8px; border: 1px solid #e2e8f0; margin-top: 8px; }
     .download-link { display: inline-block; margin-top: 10px; background: #10b981; color: #ffffff; text-decoration: none; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; }
     .download-link:hover { background: #059669; }
     .ad-native { width: 92%; max-width: 680px; margin: 22px auto 0; }
@@ -89,6 +89,7 @@
     <button class="tab-btn" onclick="switchTab('pdf', this)">JPG to PDF</button>
     <button class="tab-btn" onclick="switchTab('passport', this)">Passport Photo Sheet</button>
     <button class="tab-btn" onclick="switchTab('signature', this)">Signature Resizer</button>
+    <button class="tab-btn" onclick="switchTab('enhance', this)">Photo Enhancer (HD)</button>
   </div>
 
   <div class="card">
@@ -124,12 +125,12 @@
       <div id="pdfResult" class="preview-box"></div>
     </div>
 
-    <!-- Tool 3: Passport Photo Sheet -->
+    <!-- Tool 3: Passport Photo Sheet (Single photo per sheet) -->
     <div id="passport" class="tool-section">
       <h2>Passport Photo Sheet (4x6 Print)</h2>
       <p class="sub">Ek passport photo se 8 copies wali printable 4x6 sheet banayein.</p>
       <div class="drop-zone" onclick="document.getElementById('passInput').click()">
-        <strong>Click karke Passport Photo Select Karein</strong> <span>(JPG, PNG)</span>
+        <strong>Click karke Passport Photo Select Karein</strong> <span>(Single JPG, PNG)</span>
         <input type="file" id="passInput" accept="image/*" hidden onchange="renderFileList(this, 'passFileList')" />
       </div>
       <div id="passFileList" class="file-list-box"></div>
@@ -160,6 +161,26 @@
       </div>
       <div id="sigResult" class="preview-box"></div>
     </div>
+
+    <!-- Tool 5: Photo Enhancer (HD Upscale) -->
+    <div id="enhance" class="tool-section">
+      <h2>Photo Enhancer (High Pixel / HD Look)</h2>
+      <p class="sub">Halki dhundhli ya kam resolution wali photo ko zyada pixel aur behtar clarity ke saath sharpen karein.</p>
+      <div class="drop-zone" onclick="document.getElementById('enhInput').click()">
+        <strong>Click karke Photo Select Karein</strong> <span>(Multiple JPG, PNG, WebP allowed)</span>
+        <input type="file" id="enhInput" accept="image/*" multiple hidden onchange="renderFileList(this, 'enhFileList')" />
+      </div>
+      <div id="enhFileList" class="file-list-box"></div>
+      <div class="controls">
+        <label for="scaleFactor">Upscale Scale:</label>
+        <select id="scaleFactor">
+          <option value="1.5">1.5x Higher Resolution</option>
+          <option value="2" selected>2x HD Upscale</option>
+        </select>
+        <button class="btn-primary" onclick="enhancePhotosBatch()">Enhance Photos</button>
+      </div>
+      <div id="enhResult" class="preview-box"></div>
+    </div>
   </div>
 
   <!-- Adsterra Native Banner -->
@@ -171,17 +192,18 @@
   <!-- SEO Guide & FAQ Section -->
   <section class="seo-section">
     <h2>Free Online Image Compressor, JPG to PDF &amp; Passport Photo Maker</h2>
-    <p>QuickTools Studio helps students, job applicants, and everyday users quickly resize photos to an exact KB target, merge multiple images into a single PDF document, and generate printable 4x6 passport size photo sheets directly inside their mobile or desktop browser.</p>
+    <p>QuickTools Studio helps students, job applicants, and everyday users quickly resize photos to an exact KB target, merge multiple images into a single PDF document, enhance photo resolution, and generate printable 4x6 passport size photo sheets directly inside their mobile or desktop browser.</p>
 
     <h3>Popular Tools Included</h3>
     <ul>
       <li><strong>Compress Image to 20KB or 50KB:</strong> Reduce JPG, PNG, or WebP photo size without losing clarity—ideal for SSC, UPSC, Railway, IBPS, and PAN card online forms.</li>
       <li><strong>JPG to PDF Converter Online Free:</strong> Combine multiple scanned documents or certificates into one clean PDF file with zero watermarks.</li>
       <li><strong>4x6 Passport Photo Sheet Generator:</strong> Create an 8-copy or 4-copy ready-to-print passport photo layout in seconds.</li>
+      <li><strong>Photo Enhancer (HD Upscale):</strong> Increase pixel dimensions and apply gentle sharpening and contrast balance for clearer viewing.</li>
     </ul>
 
     <h3>Frequently Asked Questions (FAQ)</h3>
-    <p><strong>Are my photos uploaded to any server?</strong><br />No. All image compression, PDF conversion, and passport sheet generation happen locally in your browser. Your files never leave your device.</p>
+    <p><strong>Are my photos uploaded to any server?</strong><br />No. All image compression, PDF conversion, enhancing, and passport sheet generation happen locally in your browser. Your files never leave your device.</p>
     <p style="margin-top:10px;"><strong>Is QuickTools Studio completely free?</strong><br />Yes, all tools are 100% free to use with unlimited conversions and no sign-up required.</p>
   </section>
 
@@ -387,6 +409,82 @@
         `);
       }
       resultDiv.innerHTML = `<p class="status">${cards.length} signature(s) ready hain!</p><div class="result-grid">${cards.join("")}</div>`;
+    }
+
+    function applySharpenConvolution(ctx, width, height, amount) {
+      const imgData = ctx.getImageData(0, 0, width, height);
+      const data = imgData.data;
+      const copy = new Uint8ClampedArray(data);
+      const center = 1 + 4 * amount;
+      const neighbor = -amount;
+
+      for (let y = 1; y < height - 1; y++) {
+        for (let x = 1; x < width - 1; x++) {
+          const idx = (y * width + x) * 4;
+          for (let c = 0; c < 3; c++) {
+            const val =
+              copy[idx + c] * center +
+              copy[((y - 1) * width + x) * 4 + c] * neighbor +
+              copy[((y + 1) * width + x) * 4 + c] * neighbor +
+              copy[(y * width + (x - 1)) * 4 + c] * neighbor +
+              copy[(y * width + (x + 1)) * 4 + c] * neighbor;
+            data[idx + c] = Math.max(0, Math.min(255, val));
+          }
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    async function enhanceSingleFile(file, scale) {
+      const dataUrl = await readFileAsDataUrl(file);
+      const img = await loadImageElement(dataUrl);
+      const maxSide = 3200;
+      let targetW = Math.round(img.width * scale);
+      let targetH = Math.round(img.height * scale);
+      if (Math.max(targetW, targetH) > maxSide) {
+        const ratio = maxSide / Math.max(targetW, targetH);
+        targetW = Math.round(targetW * ratio);
+        targetH = Math.round(targetH * ratio);
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.filter = "contrast(1.06) brightness(1.03)";
+      ctx.drawImage(img, 0, 0, targetW, targetH);
+      ctx.filter = "none";
+
+      applySharpenConvolution(ctx, targetW, targetH, 0.35);
+
+      const outUrl = canvas.toDataURL('image/jpeg', 0.92);
+      const finalKB = Math.max(1, Math.round((outUrl.length * 0.75) / 1024));
+      const baseName = file.name.replace(/\.[^/.]+$/, "");
+      return { outUrl, finalKB, baseName, originalName: file.name, targetW, targetH };
+    }
+
+    async function enhancePhotosBatch() {
+      const files = Array.from(document.getElementById('enhInput').files || []);
+      const scale = parseFloat(document.getElementById('scaleFactor').value) || 2;
+      const resultDiv = document.getElementById('enhResult');
+      if (!files.length) { alert("Pehle kam se kam ek photo select karein!"); return; }
+
+      resultDiv.innerHTML = `<p class="status">${files.length} photo(s) enhance ho rahi hain...</p>`;
+      const cards = [];
+      for (const file of files) {
+        const item = await enhanceSingleFile(file, scale);
+        cards.push(`
+          <div class="result-card">
+            <p class="status">Enhanced (${item.targetW}×${item.targetH}px · ${item.finalKB} KB)</p>
+            <img src="${item.outUrl}" alt="${item.originalName}" />
+            <p class="file-caption">${item.originalName}</p>
+            <a class="download-link" href="${item.outUrl}" download="${item.baseName}-hd-${item.finalKB}kb.jpg">Download HD Photo</a>
+          </div>
+        `);
+      }
+      resultDiv.innerHTML = `<p class="status">${cards.length} photo(s) enhance ho gayi hain!</p><div class="result-grid">${cards.join("")}</div>`;
     }
   </script>
 
