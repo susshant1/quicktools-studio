@@ -53,6 +53,8 @@
     .btn-primary:hover { background: #1d4ed8; }
     .btn-secondary { background: #0f172a; color: #ffffff; border: none; padding: 11px 18px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
     .btn-secondary:hover { background: #1e293b; }
+    .btn-copy { background: #2563eb; color: #ffffff; border: none; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 10px; margin-left: 8px; }
+    .btn-copy:hover { background: #1d4ed8; }
     .status { margin-top: 12px; font-size: 13px; color: #059669; font-weight: 500; }
     .preview-box { margin-top: 16px; text-align: center; }
     .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 12px; text-align: center; }
@@ -269,6 +271,7 @@
 
   <script>
     let compPrimaryAspect = null;
+    const cutoutUrlsStore = [];
 
     function switchTab(id, btn) {
       document.querySelectorAll('.tool-section').forEach(s => s.classList.remove('active'));
@@ -582,6 +585,26 @@
       resultDiv.innerHTML = `<p class="status">${cards.length} signature(s) ready hain!</p><div class="result-grid">${cards.join("")}</div>`;
     }
 
+    function softAlphaEdges(data, width, height) {
+      const copy = new Uint8ClampedArray(data);
+      for (let y = 1; y < height - 1; y++) {
+        for (let x = 1; x < width - 1; x++) {
+          const idx = (y * width + x) * 4;
+          const sumA =
+            copy[((y - 1) * width + (x - 1)) * 4 + 3] +
+            copy[((y - 1) * width + x) * 4 + 3] +
+            copy[((y - 1) * width + (x + 1)) * 4 + 3] +
+            copy[(y * width + (x - 1)) * 4 + 3] +
+            copy[idx + 3] * 2 +
+            copy[(y * width + (x + 1)) * 4 + 3] +
+            copy[((y + 1) * width + (x - 1)) * 4 + 3] +
+            copy[((y + 1) * width + x) * 4 + 3] +
+            copy[((y + 1) * width + (x + 1)) * 4 + 3];
+          data[idx + 3] = Math.round(sumA / 10);
+        }
+      }
+    }
+
     async function extractSingleSignatureCutout(file, bgType, sensitivity) {
       const dataUrl = await readFileAsDataUrl(file);
       const img = await loadImageElement(dataUrl);
@@ -596,7 +619,6 @@
       const data = imgData.data;
 
       let minX = canvas.width, minY = canvas.height, maxX = -1, maxY = -1;
-      const maxChannelDelta = Math.round(sensitivity * 2.2);
 
       for (let y = 0; y < canvas.height; y++) {
         for (let x = 0; x < canvas.width; x++) {
@@ -644,9 +666,10 @@
         };
       }
 
+      softAlphaEdges(data, canvas.width, canvas.height);
       ctx.putImageData(imgData, 0, 0);
 
-      const pad = 16;
+      const pad = 6;
       const cropX = Math.max(0, minX - pad);
       const cropY = Math.max(0, minY - pad);
       const cropW = Math.min(canvas.width - cropX, (maxX - minX + 1) + pad * 2);
@@ -671,6 +694,24 @@
       };
     }
 
+    async function copyCutoutToClipboard(storeIdx, btnEl) {
+      const dataUrl = cutoutUrlsStore[storeIdx];
+      if (!dataUrl || !navigator.clipboard || !window.ClipboardItem) {
+        alert("Is browser mein direct image copy supported nahi hai—Download Transparent PNG ka use karein.");
+        return;
+      }
+      try {
+        const res = await fetch(dataUrl);
+        const blob = await res.blob();
+        await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+        const oldText = btnEl.innerText;
+        btnEl.innerText = "Copied!";
+        setTimeout(() => { btnEl.innerText = oldText; }, 1600);
+      } catch (err) {
+        alert("Clipboard copy allow nahi ho paaya—Download Transparent PNG se save kar lein.");
+      }
+    }
+
     async function extractSignatureCutoutBatch() {
       const files = Array.from(document.getElementById('sigInput').files || []);
       const bgType = document.getElementById('sigBgType').value;
@@ -678,6 +719,7 @@
       const resultDiv = document.getElementById('sigResult');
       if (!files.length) { alert("Pehle kam se kam ek signature photo select karein!"); return; }
 
+      cutoutUrlsStore.length = 0;
       resultDiv.innerHTML = `<p class="status">${files.length} signature(s) ka background hataya ja raha hai...</p>`;
       const cards = [];
       for (const file of files) {
@@ -690,12 +732,14 @@
             </div>
           `);
         } else {
+          const storeIdx = cutoutUrlsStore.push(item.outUrl) - 1;
           cards.push(`
             <div class="result-card">
               <p class="status">Cutout Ready (${item.width}×${item.height}px · ${item.finalSizeLabel})</p>
               <div class="checker-bg"><img src="${item.outUrl}" alt="${item.originalName}" /></div>
               <p class="file-caption">${item.originalName}</p>
               <a class="download-link" href="${item.outUrl}" download="${item.baseName}-cutout.png">Download Transparent PNG</a>
+              <button type="button" class="btn-copy" onclick="copyCutoutToClipboard(${storeIdx}, this)">Copy Signature</button>
             </div>
           `);
         }
